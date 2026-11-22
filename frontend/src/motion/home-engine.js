@@ -55,15 +55,23 @@ export function startHomeEngine() {
   let mouseInPage = false,
     cursorMoved = false;
 
-  function updateCursor() {
+  // Probing the element under the pointer forces a style flush, so it is
+  // throttled. Position itself is written directly from the pointer event.
+  let lastProbe = 0,
+    probeTimer = 0;
+  function probeCursor() {
+    probeTimer = 0;
+    lastProbe = performance.now();
     if (!mouseInPage) return;
     const target = document.elementFromPoint(pointerX, pointerY);
     // Keep native text, wait and zoom cursors where the page sets them.
     cursor.hidden = !target || getComputedStyle(target).cursor !== "none";
-    if (cursorMoved) {
-      cursor.style.transform = `translate3d(${pointerX}px, ${pointerY}px, 0)`;
-      cursorMoved = false;
-    }
+  }
+  function updateCursor() {
+    if (!mouseInPage) return;
+    const wait = 90 - (performance.now() - lastProbe);
+    if (wait <= 0) probeCursor();
+    else if (!probeTimer) probeTimer = setTimeout(probeCursor, wait);
   }
   function hideCursor() {
     mouseInPage = false;
@@ -193,7 +201,8 @@ export function startHomeEngine() {
   function tick(time) {
     frame = 0;
     if (document.hidden) return;
-    if (dirty || cursorMoved) updateCursor();
+    if (dirty) updateCursor();
+    cursorMoved = false;
     if (dirty) measureWork("fot:scene", updateScenes);
     const reduced = still(),
       delta = Math.min(50, time - previous || 16.67);
@@ -242,7 +251,8 @@ export function startHomeEngine() {
           document.body.classList.add("theme-pointer-active");
         }
         cursorMoved = true;
-        if (!frame) frame = requestAnimationFrame(tick);
+        cursor.style.transform = `translate3d(${pointerX}px, ${pointerY}px, 0)`;
+        updateCursor();
       }
     },
     { passive: true },
@@ -275,6 +285,7 @@ export function startHomeEngine() {
     cancelAnimationFrame(frame);
     dialogObserver.disconnect();
     hideCursor();
+    clearTimeout(probeTimer);
     cursor.remove();
     document.documentElement.classList.remove(
       "overlay-open",

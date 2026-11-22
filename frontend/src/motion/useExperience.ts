@@ -1,8 +1,11 @@
-import { useEffect } from "react";
+import { useEffect, useLayoutEffect } from "react";
 import { startHomeEngine } from "./home-engine";
+import { splitHeroTitle, startPremiumMotion } from "./premium";
 import { startStarEngine } from "./star-engine";
 
 export function useHomeExperience() {
+  // Split text before paint so nothing flashes unsplit.
+  useLayoutEffect(() => splitHeroTitle(), []);
   useEffect(() => {
     const root = document.documentElement;
     root.classList.add("motion-ready");
@@ -100,7 +103,9 @@ export function useHomeExperience() {
       .querySelectorAll("main>section[id]")
       .forEach((section) => sectionObserver.observe(section));
     const stopHome = startHomeEngine();
+    const stopPremium = startPremiumMotion();
     return () => {
+      stopPremium();
       stopHome();
       reveal.disconnect();
       album.disconnect();
