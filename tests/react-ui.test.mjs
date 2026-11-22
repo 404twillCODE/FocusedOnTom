@@ -164,7 +164,9 @@ test("live portfolio replaces the bundled catalog and clears removed publication
     assert.equal(view.queryByRole("button", { name: "Explore Bundled collection" }), null);
     removed = true;
     fireEvent.focus(window);
-    await waitFor(() => assert.equal(view.queryByRole("button", { name: "Explore New portraits collection" }), null));
+    // During retries the DOM node can still exist. Compare a boolean so Node
+    // does not try to format the cyclic jsdom/React object in an assertion diff.
+    await waitFor(() => assert.equal(Boolean(view.queryByRole("button", { name: "Explore New portraits collection" })), false));
     assert.ok(view.getByRole("button", { name: "All work 00" }));
   } finally {
     delete document.hidden;
