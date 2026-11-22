@@ -1,3 +1,4 @@
+import { TE_VISUALS_ORIGIN, TE_VISUALS_TOM_PORTFOLIO } from "../../../shared/te-visuals.js";
 import { useState } from "react";
 import SiteHeader from "../components/SiteHeader";
 import { MotionToggle } from "../motion/MotionProvider";
@@ -232,7 +233,7 @@ export default function HomePage() {
                 <span>{"REAL PLACES. REAL MOMENTS. MY POINT OF VIEW."}</span>
                 <a
                   className="text-link"
-                  href="https://www.tevisuals.com/photographer/tom"
+                  href={TE_VISUALS_TOM_PORTFOLIO}
                   target="_blank"
                   rel="noopener noreferrer"
                 >
@@ -398,7 +399,7 @@ export default function HomePage() {
                     aria-label="Start a conversation"
                   >
                     <a
-                      href="https://www.tevisuals.com/book"
+                      href={`${TE_VISUALS_ORIGIN}/book`}
                       target="_blank"
                       rel="noopener noreferrer"
                     >

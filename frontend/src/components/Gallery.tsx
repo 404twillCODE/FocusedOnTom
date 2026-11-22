@@ -9,6 +9,7 @@ import {
   type MouseEvent,
   type PointerEvent,
 } from "react";
+import { TE_VISUALS_TOM_PORTFOLIO } from "../../../shared/te-visuals.js";
 import { usePortfolio } from "./Portfolio";
 import AlbumGrid from "./AlbumGrid";
 import { clampPhotoScale, photoZoomPosition, wheelPhotoScale } from "../lib/photoZoom";
@@ -225,7 +226,7 @@ export default function Gallery() {
                 rel="noopener noreferrer"
                 href={safeUrl(
                   collection?.sourceUrl ||
-                    "https://www.tevisuals.com/photographer/tom",
+                    TE_VISUALS_TOM_PORTFOLIO,
                 )}
               >
                 View on TE Visuals <span>↗</span>
@@ -660,7 +661,7 @@ export function PhotoViewer({ collection, photos, index, onClose }: ViewerProps)
               photo?.buyUrl ||
                 photo?.sourceUrl ||
                 collection?.sourceUrl ||
-                "https://www.tevisuals.com/photographer/tom",
+                TE_VISUALS_TOM_PORTFOLIO,
             )}
           >
             Prints & licensing ↗

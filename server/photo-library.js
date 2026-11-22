@@ -1,6 +1,7 @@
 import { createHash } from 'node:crypto';
 
-export const SOURCE = 'https://www.tevisuals.com';
+import { TE_VISUALS_ORIGIN as SOURCE, TE_VISUALS_PORTFOLIO_FEED, TE_VISUALS_TOM_PORTFOLIO } from '../shared/te-visuals.js';
+export { SOURCE };
 const TTL = 60_000;
 let warnedLegacyKey = false;
 export function portfolioReadKey() {
@@ -29,7 +30,7 @@ export function previewSource(photo) {
       const url = new URL(raw);
       if (url.protocol !== 'https:' || url.username || url.password) continue;
       if (url.origin === 'https://cdn.tevisuals.com' && url.pathname.startsWith('/public/portfolio/')) return url.href;
-      if (['https://www.tevisuals.com', 'https://tevisuals.com'].includes(url.origin) && url.pathname === '/api/r2-image') return url.href;
+      if ([SOURCE, 'https://tevisuals.com'].includes(url.origin) && url.pathname === '/api/r2-image') return url.href;
     } catch {}
   }
   return null;
@@ -75,7 +76,7 @@ export function makeCatalog(rows, generatedAt) {
     return group;
   }).sort((a,b)=>a.title.localeCompare(b.title));
   const version = createHash('sha256').update(JSON.stringify(collections)).digest('hex');
-  return {records, public: {collections,version,generatedAt,source:SOURCE+'/photographer/tom',refreshAfterSeconds:60}};
+  return {records, public: {collections,version,generatedAt,source:TE_VISUALS_TOM_PORTFOLIO,refreshAfterSeconds:60}};
 }
 
 export function createLibrary({fetcher=fetch, clock=Date.now, getKey=portfolioReadKey}={}) {
@@ -85,7 +86,7 @@ export function createLibrary({fetcher=fetch, clock=Date.now, getKey=portfolioRe
     if(!key) throw new LibraryError('Photo sync is not configured.');
     const photos=[], seen=new Set(); let cursor=null, generatedAt;
     for(let page=0;page<100;page++) {
-      const url=new URL('/api/sync/focused-on-tom/portfolio',SOURCE);url.searchParams.set('limit','500');
+      const url=new URL(TE_VISUALS_PORTFOLIO_FEED);url.searchParams.set('limit','500');
       if(cursor)url.searchParams.set('cursor',cursor);
       const response=await fetcher(url,{headers:{Authorization:`Bearer ${key}`},redirect:'error',signal:AbortSignal.timeout(20_000)});
       if(!response.ok)throw new LibraryError('The photo source is temporarily unavailable.');
