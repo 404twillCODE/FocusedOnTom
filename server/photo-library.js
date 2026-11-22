@@ -1,7 +1,18 @@
 import { createHash } from 'node:crypto';
 
 export const SOURCE = 'https://www.tevisuals.com';
-const TTL = 15_000;
+const TTL = 60_000;
+let warnedLegacyKey = false;
+export function portfolioReadKey() {
+  const readKey = process.env.FOT_PORTFOLIO_READ_KEY?.trim();
+  if (readKey) return readKey;
+  const legacy = process.env.FOT_SYNC_API_KEY?.trim();
+  if (legacy && !warnedLegacyKey) {
+    warnedLegacyKey = true;
+    console.warn('[portfolio] FOT_SYNC_API_KEY is deprecated here. Use FOT_PORTFOLIO_READ_KEY with the TE Visuals read-only key.');
+  }
+  return legacy;
+}
 export class LibraryError extends Error {
   constructor(message, status = 503) { super(message); this.status = status; }
 }
@@ -64,10 +75,10 @@ export function makeCatalog(rows, generatedAt) {
     return group;
   }).sort((a,b)=>a.title.localeCompare(b.title));
   const version = createHash('sha256').update(JSON.stringify(collections)).digest('hex');
-  return {records, public: {collections,version,generatedAt,source:SOURCE+'/photographer/tom',refreshAfterSeconds:15}};
+  return {records, public: {collections,version,generatedAt,source:SOURCE+'/photographer/tom',refreshAfterSeconds:60}};
 }
 
-export function createLibrary({fetcher=fetch, clock=Date.now, getKey=()=>process.env.FOT_SYNC_API_KEY?.trim()}={}) {
+export function createLibrary({fetcher=fetch, clock=Date.now, getKey=portfolioReadKey}={}) {
   let cached, expires=0, pending;
   async function refresh() {
     const key=getKey();

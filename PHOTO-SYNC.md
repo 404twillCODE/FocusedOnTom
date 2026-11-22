@@ -8,7 +8,7 @@ prices, purchases, and gated original downloads.
 ## Run locally
 
 Install dependencies with `npm ci`. Store the read-only key in the ignored
-`.env.local` file under `FOT_SYNC_API_KEY`, then run `npm run dev`.
+`.env.local` file under `FOT_PORTFOLIO_READ_KEY`, then run `npm run dev`.
 The server runs at http://127.0.0.1:3851. A plain Python static server cannot run
 the live API. No key belongs in `dist`, browser JavaScript, or Git history.
 
@@ -45,10 +45,10 @@ by this portfolio change.
 ## Deployment
 
 The root `api/` routes use Vercel Node.js functions and require `npm ci` to install
-Sharp. Set `FOT_SYNC_API_KEY` on the target deployment to the **read-only** manifest
+Sharp. Set `FOT_PORTFOLIO_READ_KEY` on the target deployment to the **read-only** manifest
 key. The matching source variable on TEVisuals is `FOT_MANIFEST_READ_KEY`; that key
 is accepted by the manifest route only and cannot call commerce sync endpoints.
-The original `FOT_SYNC_API_KEY` on TEVisuals remains valid and unchanged.
+The original `FOT_SYNC_API_KEY` on TE Visuals remains valid and unchanged.
 
 ## Verification
 
@@ -80,5 +80,5 @@ It was based on the previously serving production commit `b9c176c`, not the
 failed remote-main release. Preserve the manifest-only auth changes in
 `lib/syncAuth.ts` and the manifest route when preparing future TEVisuals releases.
 
-The Focused on Tom production project uses the read-only `FOT_SYNC_API_KEY`
+The Focused on Tom production project uses the read-only `FOT_PORTFOLIO_READ_KEY`
 server variable for the live library. Local catalog fixtures are never deployed.

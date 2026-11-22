@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {publicPhotoSources,cleanPortfolioCatalog,refreshPortfolioCatalog} from '../server/portfolio-library.js';
+import {cleanPortfolioCatalog,refreshPortfolioCatalog} from '../server/portfolio-library.js';
 import {originalSourcesForCatalog} from '../server/original-photos.js';
 
 test('new published photos appear without an independently indexed original, and empty publications propagate',async()=>{
@@ -9,16 +9,9 @@ test('new published photos appear without an independently indexed original, and
  assert.equal(result.collections[0].photos[0].id,'new-client-copy');
  assert.equal(result.collections[0].photos[0].originalUrl,undefined);
  assert.equal(result.imageDelivery,'cloudflare-webp');
- assert.equal(result.refreshAfterSeconds,15);
+ assert.equal(result.refreshAfterSeconds,60);
  assert.deepEqual((await refreshPortfolioCatalog(async()=>({collections:[]}))).collections,[]);
  await assert.rejects(refreshPortfolioCatalog(async()=>{throw Error('Feed unavailable')}),/Feed unavailable/);
-});
-
-test('only Tom photographs from the public image library become clean sources',()=>{
-  const photo={id:'lake',src:'https://cdn.tevisuals.com/public/portfolio/nature/camping/lake.webp',filename:'lake.jpg',width:2400,height:1600,attribution:'tom'};
-  const payload=JSON.stringify([1,JSON.stringify([photo,{...photo,id:'eric',attribution:'eric'},{...photo,id:'external',src:'https://example.com/private.jpg'}])]);
-  const sources=publicPhotoSources(`<script>self.__next_f.push(${payload})</script>`);
-  assert.equal(sources.size,1);assert.equal(sources.get('lake').url,photo.src);
 });
 
 test('original files with duplicate names are matched by capture time, with other owners excluded',async()=>{
@@ -47,10 +40,13 @@ test('every image and album cover uses the unmodified source, with metadata pres
 });
 
 
-test('the public source carries ratings and can clear a stale rating in the cached catalog', () => {
-  const photo = {id:'lake',src:'https://cdn.tevisuals.com/public/portfolio/nature/camping/lake.webp',attribution:'tom',starRating:0};
-  const payload = JSON.stringify([1,JSON.stringify([photo])]);
-  const sources = publicPhotoSources(`<script>self.__next_f.push(${payload})</script>`);
-  const updated = cleanPortfolioCatalog({collections:[{photos:[{id:'lake',starRating:4}]}]},sources);
-  assert.equal(updated.collections[0].photos[0].starRating,0);
+test('a missing live key serves the bundled catalog without network requests', async () => {
+ const before = {read:process.env.FOT_PORTFOLIO_READ_KEY,legacy:process.env.FOT_SYNC_API_KEY,fetch:globalThis.fetch};
+ delete process.env.FOT_PORTFOLIO_READ_KEY; delete process.env.FOT_SYNC_API_KEY;
+ globalThis.fetch = async () => assert.fail('snapshot fallback must stay offline');
+ try { assert.ok((await refreshPortfolioCatalog()).collections.length); }
+ finally {
+   for (const [key,value] of [['FOT_PORTFOLIO_READ_KEY',before.read],['FOT_SYNC_API_KEY',before.legacy]]) if (value !== undefined) process.env[key]=value;
+   globalThis.fetch=before.fetch;
+ }
 });

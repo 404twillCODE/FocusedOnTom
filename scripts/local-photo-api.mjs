@@ -4,16 +4,17 @@ import { GET as portfolio } from "../api/portfolio-photos.js";
 
 // This plugin runs only inside the local Node server. Credentials never reach Vite's client bundle.
 export function localPhotoApi() {
-  for (const file of [".env.local", ".env.photos.local"]) {
-    try {
-      process.loadEnvFile(file);
-    } catch (error) {
-      if (error.code !== "ENOENT") throw error;
-    }
-  }
   return {
     name: "local-photo-api",
     configureServer(server) {
+      // Read credentials only for the local dev server, never for builds.
+      for (const file of [".env.local", ".env.photos.local"]) {
+        try {
+          process.loadEnvFile(file);
+        } catch (error) {
+          if (error.code !== "ENOENT") throw error;
+        }
+      }
       server.middlewares.use(async (req, res, next) => {
         const url = new URL(req.url, "http://localhost");
         if (
@@ -29,19 +30,11 @@ export function localPhotoApi() {
           return res.end("Method not allowed");
         }
         try {
-          let response;
-          if (url.pathname === "/api/portfolio-photos")
-            response = await portfolio();
-          else if (process.env.FOT_SYNC_API_KEY?.trim())
-            response =
-              url.pathname === "/api/photos"
-                ? await photos()
-                : await preview(new Request(url));
-          else
-            response = await fetch(
-              new URL(url.pathname + url.search, "https://focusedontom.com"),
-              { signal: AbortSignal.timeout(20000), redirect: "error" },
-            );
+          const response = url.pathname === "/api/portfolio-photos"
+            ? await portfolio()
+            : url.pathname === "/api/photos"
+              ? await photos()
+              : await preview(new Request(url));
           res.writeHead(response.status, {
             "Content-Type":
               response.headers.get("content-type") || "application/json",
