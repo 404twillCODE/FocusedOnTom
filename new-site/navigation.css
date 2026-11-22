@@ -189,3 +189,10 @@ html.motion-off .site-header,html.motion-off .site-header nav,html.motion-off .s
  .site-header.nav-compact.nav-expanded:not(:hover):not(:has(:focus-visible)):not(.menu-open){width:calc(100% - 24px);height:60px;padding-inline:14px}
  .site-header.nav-compact.nav-expanded .menu-toggle,.site-header.nav-compact.menu-open .menu-toggle{display:flex}
 }
+/* One vector mark across the portfolio, field guides, and footer. */
+.brand .brand-mark,.site-header .brand .brand-mark,.footer .brand .brand-mark{
+  display:block;flex:none;width:36px;height:36px;padding:0;border:0;
+  border-radius:0;background:none;box-shadow:none;clip-path:none;transform:none;
+}
+.brand .brand-mark img{display:block;width:100%;height:100%;max-width:none;object-fit:contain}
+@media(max-width:760px){.site-header .brand .brand-mark{width:32px;height:32px}.footer .brand .brand-mark{width:30px;height:30px}}
