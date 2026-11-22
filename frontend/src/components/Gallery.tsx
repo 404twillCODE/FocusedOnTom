@@ -554,7 +554,7 @@ export function PhotoViewer({ collection, photos, index, onClose }: ViewerProps)
             touch.current = null;
           }}
         >
-          <img
+          {photo && <img
             ref={image}
             id="viewer-image"
             src={photo ? safeUrl(photo.url) : undefined}
@@ -571,7 +571,7 @@ export function PhotoViewer({ collection, photos, index, onClose }: ViewerProps)
                 "This photograph could not be loaded. Try the next photograph or open the full collection.",
               );
             }}
-          />
+          />}
           <span className="viewer-zoom-hint" aria-hidden="true">
             Click or scroll to zoom <span>＋</span>
           </span>

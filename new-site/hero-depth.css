@@ -117,8 +117,8 @@
 .hero-depth-print {
   --print-angle: -5deg;
   left: 5.5%;
-  top: 50%;
-  bottom: 25%;
+  top: 55.5%;
+  bottom: 28%;
   width: min(24vw, 45svh);
   overflow: hidden;
   box-shadow: 0 16px 44px #0007;
@@ -130,8 +130,8 @@
   --print-angle: 5deg;
   left: auto;
   right: 6%;
-  top: 49.5%;
-  bottom: 24%;
+  top: 55.5%;
+  bottom: 28%;
   width: min(17vw, 30svh);
   transform: translateY(calc(var(--scene, 0) * -62px))
     rotate(var(--print-angle));
@@ -178,7 +178,17 @@
 }
 
 .hero-depth .hero-intro {
-  bottom: 6.5%;
+  bottom: max(7%, 43px);
+}
+
+.hero-depth .hero-telemetry {
+  bottom: max(20px, calc(2.7vw + 16px));
+  pointer-events: none;
+}
+
+@media (min-width: 761px) {
+  .hero-depth .hero-stage { height: max(100svh, 720px); }
+  .hero-depth .hero-telemetry { left: 37%; right: 5%; }
 }
 
 .hero-depth .scroll-invitation {
@@ -273,8 +283,8 @@
 
 @keyframes depth-title-arrival {
   from {
-    opacity: 0;
-    transform: translateY(0.34em);
+    opacity: 0.9;
+    transform: translateY(0.07em);
   }
   to {
     opacity: 1;

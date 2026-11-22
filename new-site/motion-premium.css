@@ -14,20 +14,6 @@
   color: #ff8054;
   -webkit-text-fill-color: #ff8054;
 }
-.hero-depth .title-row[data-split] {
-  clip-path: inset(-0.4em -0.3em -0.04em -0.3em);
-}
-/* No JS yet (or it failed): hold the title, then reveal it as a fail-safe. */
-html:not(.hero-split-ready) .hero-depth .title-row {
-  animation: title-failsafe 0.01s 1.8s forwards !important;
-  opacity: 0;
-}
-@keyframes title-failsafe {
-  to {
-    opacity: 1;
-  }
-}
-
 @media (prefers-reduced-motion: no-preference) {
   html:not(.motion-off) .hero-depth .title-row[data-split] {
     animation: none;
@@ -254,8 +240,8 @@ html:not(.hero-split-ready) .hero-depth .title-row {
 
 @keyframes char-rise {
   from {
-    opacity: 0;
-    transform: translateY(105%) rotate(7deg);
+    opacity: 0.88;
+    transform: translateY(0.07em) rotate(1deg);
   }
   to {
     opacity: 1;
@@ -264,8 +250,8 @@ html:not(.hero-split-ready) .hero-depth .title-row {
 }
 @keyframes dot-pop {
   from {
-    opacity: 0;
-    transform: translateY(40%) scale(0);
+    opacity: 0.85;
+    transform: translateY(0.04em) scale(0.88);
   }
   to {
     opacity: 1;
@@ -275,4 +261,13 @@ html:not(.hero-split-ready) .hero-depth .title-row {
 
 html.motion-off .hero-depth .title-row {
   opacity: 1;
+}
+
+@media (max-width: 760px) {
+  html:not(.motion-off) .photography .section-heading :is(.photo-title-line, em) {
+    translate: none;
+  }
+  html:not(.motion-off) .home-header > :is(.brand, .menu-toggle, .header-contact) {
+    animation: none;
+  }
 }
