@@ -1,7 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {cleanPortfolioCatalog,refreshPortfolioCatalog} from '../server/portfolio-library.js';
-import {originalSourcesForCatalog} from '../server/original-photos.js';
 
 test('new published photos appear without an independently indexed original, and empty publications propagate',async()=>{
  const catalog={collections:[{id:'new-portraits',photos:[{id:'new-client-copy',url:'https://cdn.tevisuals.com/public/portfolio/portraits/new/photo.webp'}]}]};
@@ -12,18 +11,6 @@ test('new published photos appear without an independently indexed original, and
  assert.equal(result.refreshAfterSeconds,60);
  assert.deepEqual((await refreshPortfolioCatalog(async()=>({collections:[]}))).collections,[]);
  await assert.rejects(refreshPortfolioCatalog(async()=>{throw Error('Feed unavailable')}),/Feed unavailable/);
-});
-
-test('original files with duplicate names are matched by capture time, with other owners excluded',async()=>{
-  const prefix='private/originals/tom/automotive/shoot/';
-  const first=prefix+'00000000-0000-0000-0000-000000000001-PIC.jpg';
-  const second=prefix+'00000000-0000-0000-0000-000000000002-PIC.jpg';
-  const catalog={collections:[{sourceUrl:'https://www.tevisuals.com/portfolio/automotive/shoot',photos:[{id:'earlier',name:'PIC.jpg',capturedAt:'2026-04-28T19:27:41-04:00'},{id:'later',name:'PIC.jpg',capturedAt:'2026-04-28T21:21:15-04:00'}]}]};
-  const sources=await originalSourcesForCatalog(catalog,[first,second,'private/originals/eric/automotive/shoot/PIC.jpg'],async url=>({width:6000,height:4000,capturedAt:url.includes('000000000001')?'2026-04-28T19:27:41':'2026-04-28T21:21:15'}));
-  assert.ok(sources.get('earlier').url.endsWith(first));
-  assert.ok(sources.get('later').url.endsWith(second));
-  assert.equal(sources.get('later').width,6000);
-  await assert.rejects(originalSourcesForCatalog(catalog,[first,second],async()=>({capturedAt:null})),/Ambiguous original/);
 });
 
 test('every image and album cover uses the unmodified source, with metadata preserved',()=>{

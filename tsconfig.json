@@ -15,5 +15,5 @@
     "types": ["vite/client", "node"]
   },
   "include": ["frontend/src", "vite.config.ts"],
-  "exclude": ["archives", "old", "legacy-site", "node_modules", "dist"]
+  "exclude": ["node_modules", "build"]
 }
