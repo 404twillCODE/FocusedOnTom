@@ -118,7 +118,7 @@
   --print-angle: -5deg;
   left: 5.5%;
   top: 55.5%;
-  bottom: 28%;
+  bottom: 30%;
   width: min(24vw, 45svh);
   overflow: hidden;
   box-shadow: 0 16px 44px #0007;
@@ -131,7 +131,7 @@
   left: auto;
   right: 6%;
   top: 55.5%;
-  bottom: 28%;
+  bottom: 30%;
   width: min(17vw, 30svh);
   transform: translateY(calc(var(--scene, 0) * -62px))
     rotate(var(--print-angle));

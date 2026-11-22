@@ -1,17 +1,15 @@
-# Dependencies / archives
-/node_modules
-/old/node_modules
-/legacy-site/node_modules/
-/legacy-site/.next/
-# Local photo originals — too large for GitHub
-/legacy-site/photography/
-
-# Next.js (archived apps)
+# Dependencies and generated output
+/node_modules/
 /.next/
 /out/
 /build/
 /dist/
-/coverage
+/coverage/
+
+# Retired local checkouts may retain ignored originals, credentials, or caches.
+/legacy-site/
+/old/
+/archives/
 
 # Yarn / pnpm
 /.pnp
@@ -41,8 +39,5 @@ yarn-error.log*
 *.tsbuildinfo
 next-env.d.ts
 
-# Archived app build output and existing nested checkout
-/old/.next/
+# Existing nested checkout
 /focusedontom/
-
-/archives/device-workspace/node_modules/
