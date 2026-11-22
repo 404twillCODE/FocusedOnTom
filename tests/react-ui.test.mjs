@@ -152,7 +152,7 @@ test("live portfolio replaces the bundled catalog and clears removed publication
   Object.defineProperty(document, "hidden", { configurable: true, value: false });
   let removed = false;
   globalThis.fetch = async (url, options) => {
-    if (url === "/api/portfolio-photos") assert.equal(options.cache, "no-store");
+    if (url === "/api/portfolio-photos") assert.notEqual(options.cache, "no-store");
     const id = url === "/catalog.json" ? "Bundled" : "New portraits";
     return Response.json({ collections: removed && url !== "/catalog.json" ? [] : [{
       id, name: id, category: "Portraits", photos: [{ id: "new", url: "https://example.com/new.webp" }],

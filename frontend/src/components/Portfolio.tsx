@@ -28,6 +28,7 @@ export function PortfolioProvider({ children }: { children: ReactNode }) {
     const controller = new AbortController();
     let refreshing = false;
     let hasLiveCatalog = false;
+    let liveVersion: string | undefined;
     function apply(data: Collection[], initialLiveRefresh = false) {
       if (!initialLiveRefresh && (
         document.querySelector("#gallery-dialog[open]") ||
@@ -48,18 +49,21 @@ export function PortfolioProvider({ children }: { children: ReactNode }) {
       refreshing = true;
       try {
         const response = await fetch("/api/portfolio-photos", {
-          cache: "no-store",
           signal: AbortSignal.any([
             controller.signal,
             AbortSignal.timeout(45000),
           ]),
         });
         if (response.ok) {
-          const data = normalizeCatalog(await response.json());
+          const payload = await response.json();
+          const version = typeof payload?.version === "string" ? payload.version : undefined;
+          if (version && liveVersion === version) return;
+          const data = normalizeCatalog(payload);
           // A direct album link can open from the bundled catalog before the
           // first live response. Upgrade that album in place once.
           apply(data, !hasLiveCatalog);
           hasLiveCatalog = true;
+          liveVersion = version;
           setStatus("");
         }
       } catch {
@@ -83,7 +87,7 @@ export function PortfolioProvider({ children }: { children: ReactNode }) {
       if (!controller.signal.aborted) void refresh();
     }
     void start();
-    const interval = setInterval(refresh, 15000);
+    const interval = setInterval(refresh, 60000);
     const visible = () => {
       if (!document.hidden) void refresh();
     };
