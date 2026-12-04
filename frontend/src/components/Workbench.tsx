@@ -19,12 +19,21 @@ export default function Workbench() {
   const caption = useRef<HTMLDivElement>(null);
   const consoleLabel = useRef<HTMLSpanElement>(null);
   const spotlight = useRef<HTMLSpanElement>(null);
+  const screen = useRef<HTMLElement>(null);
 
   // Adapt Magic UI's pointer tracking to a narrow, transform-only light.
   function moveSpotlight(event: PointerEvent<HTMLElement>) {
     if (event.pointerType !== "mouse" || !spotlight.current) return;
-    const left = event.currentTarget.getBoundingClientRect().left;
-    spotlight.current.style.transform = `translateX(${event.clientX - left}px)`;
+    const box = event.currentTarget.getBoundingClientRect();
+    spotlight.current.style.transform = `translateX(${event.clientX - box.left}px)`;
+    const x = (event.clientX - box.left) / box.width - 0.5;
+    const y = (event.clientY - box.top) / box.height - 0.5;
+    event.currentTarget.style.setProperty("--turn-y", `${(x * 9).toFixed(2)}deg`);
+    event.currentTarget.style.setProperty("--turn-x", `${(-y * 6).toFixed(2)}deg`);
+  }
+  function restScreen(event: PointerEvent<HTMLElement>) {
+    event.currentTarget.style.removeProperty("--turn-x");
+    event.currentTarget.style.removeProperty("--turn-y");
   }
 
   useEffect(() => {
@@ -55,7 +64,21 @@ export default function Workbench() {
       { opacity: [0.35, 1], transform: ["translateY(4px)", "none"] },
       { duration: 0.24, ease: "easeOut" },
     );
+    // The whole screen swings forward with the new project.
+    const swing = screen.current
+      ? animate(
+          screen.current,
+          {
+            transform: [
+              "perspective(1400px) rotateY(-24deg) translateZ(-140px)",
+              "perspective(1400px) rotateY(-4deg) translateZ(0px)",
+            ],
+          },
+          { duration: 0.65, ease: [0.16, 1, 0.3, 1] },
+        )
+      : null;
     return () => {
+      swing?.cancel();
       preview.cancel();
       details.cancel();
       label.cancel();
@@ -122,7 +145,9 @@ export default function Workbench() {
         </div>
         <div className="workbench-arrival workbench-preview-arrival workbench-reveal reveal">
           <section
+            ref={screen}
             className="workbench-screen"
+            onPointerLeave={restScreen}
             aria-label="Selected project preview"
             onPointerMove={disabled ? undefined : moveSpotlight}
           >

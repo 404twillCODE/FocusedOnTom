@@ -143,6 +143,8 @@ function heroParallax(): () => void {
       [".hero-depth-print:nth-child(1)", -22, -12],
       [".hero-depth-print:nth-child(2)", -30, -16],
       [".hero-intro", 5, 3],
+      [".hero-layer-hill", -9, -4],
+      [".hero-layer-tree", -24, -10],
     ] as const
   ).flatMap(([selector, dx, dy]) => {
     const el = stage.querySelector<HTMLElement>(selector);

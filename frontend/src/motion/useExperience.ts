@@ -2,6 +2,7 @@ import { useEffect, useLayoutEffect } from "react";
 import { startHomeEngine } from "./home-engine";
 import { splitHeroTitle, startPremiumMotion } from "./premium";
 import { startStarEngine } from "./star-engine";
+import { startFocusPulls } from "./focus-pull";
 
 export function useHomeExperience() {
   // Split text before paint so nothing flashes unsplit.
@@ -104,7 +105,9 @@ export function useHomeExperience() {
       .forEach((section) => sectionObserver.observe(section));
     const stopHome = startHomeEngine();
     const stopPremium = startPremiumMotion();
+    const stopFocus = startFocusPulls();
     return () => {
+      stopFocus();
       stopPremium();
       stopHome();
       reveal.disconnect();

@@ -1,5 +1,8 @@
 import { TE_VISUALS_ORIGIN, TE_VISUALS_TOM_PORTFOLIO } from "../../../shared/te-visuals.js";
 import { useState } from "react";
+import { farRidge, nearRidge } from "../lib/heroRidge";
+import PhotoTunnel from "../components/PhotoTunnel";
+import LogoBurst from "../components/LogoBurst";
 import SiteHeader from "../components/SiteHeader";
 import { MotionToggle } from "../motion/MotionProvider";
 import {
@@ -14,11 +17,49 @@ import Gallery from "../components/Gallery";
 import Ticker from "../components/Ticker";
 import { useHomeExperience } from "../motion/useExperience";
 
-const heroPhotograph = "/assets/hero/out-there.webp";
+const heroBack = "/assets/hero/depth-back.webp";
 
-// A mask in the photograph’s coordinates keeps the foreground aligned at every crop.
-const mountainSilhouette =
-  "M0 665 L316 649 347 642 379 641 411 639 445 644 474 651 501 645 523 643 546 648 564 653 582 650 606 654 623 659 650 655 672 650 694 644 710 642 729 646 751 655 767 649 792 643 813 645 838 642 858 646 879 648 900 646 919 654 946 647 969 646 994 644 1012 641 1036 632 1062 626 1085 622 1106 624 1125 627 1137 626 1151 635 1172 646 1198 653 1217 663 1246 668 1273 675 1300 681 1332 681 1356 686 1376 680 1396 678 1418 684 1440 680 1463 676 1489 677 1514 678 1536 671 1562 663 1586 667 1605 674 1630 667 1659 663 1687 661 1713 660 1736 658 1761 662 1784 670 1803 666 1827 666 1851 668 1879 675 1920 662 V1280 H0 Z";
+
+// Back to front. The title sits between the sky and the mountains.
+function HeroLayer({ name, src, clip }: { name: string; src: string; clip?: string }) {
+  const clipId = `${name.split(" ").pop()}-clip`;
+  return (
+    <svg
+      className={`hero-depth-photo ${name}`}
+      viewBox="0 0 1920 1280"
+      preserveAspectRatio="xMidYMid slice"
+      aria-hidden="true"
+    >
+      {clip && (
+        <defs>
+          <clipPath id={clipId}>
+            <path d={clip} />
+          </clipPath>
+        </defs>
+      )}
+      <image
+        href={src}
+        width="1920"
+        height="1280"
+        clipPath={clip ? `url(#${clipId})` : undefined}
+      />
+    </svg>
+  );
+}
+
+function HeroLayers() {
+  return (
+    <>
+      <HeroLayer name="hero-layer-sky" src={heroBack} />
+      <HeroLayer name="hero-depth-foreground hero-layer-far" src={heroBack} clip={farRidge} />
+      <div className="hero-fog hero-fog-far" aria-hidden="true" />
+      <HeroLayer name="hero-layer-near" src={heroBack} clip={nearRidge} />
+      <div className="hero-fog hero-fog-near" aria-hidden="true" />
+      <HeroLayer name="hero-layer-hill" src="/assets/hero/depth-hill.webp" />
+      <HeroLayer name="hero-layer-tree" src="/assets/hero/depth-tree.webp" />
+    </>
+  );
+}
 
 export default function HomePage() {
   const [composeRequest, requestCompose] = useState(0);
@@ -62,33 +103,7 @@ export default function HomePage() {
             aria-labelledby="hero-title"
           >
             <div className="hero-stage">
-              <svg
-                className="hero-depth-photo"
-                viewBox="0 0 1920 1280"
-                preserveAspectRatio="xMidYMid slice"
-                aria-hidden="true"
-              >
-                <image href={heroPhotograph} width="1920" height="1280" />
-              </svg>
-              <svg
-                className="hero-depth-photo hero-depth-foreground"
-                viewBox="0 0 1920 1280"
-                preserveAspectRatio="xMidYMid slice"
-                aria-hidden="true"
-              >
-                <defs>
-                  <clipPath id="hero-mountain-silhouette">
-                    <path d={mountainSilhouette} />
-                  </clipPath>
-                </defs>
-                <image
-                  href={heroPhotograph}
-                  width="1920"
-                  height="1280"
-                  clipPath="url(#hero-mountain-silhouette)"
-                />
-              </svg>
-              <div className="hero-depth-shade" aria-hidden="true"></div>
+              <HeroLayers />
               <div className="viewfinder-label">
                 <i className="record-dot"></i>
                 <span>{"THOMAS WILLIAMS"}</span>
@@ -189,6 +204,7 @@ export default function HomePage() {
             </div>
           </section>
           <Ticker />
+          <PhotoTunnel />
           <section
             className="photography section"
             id="photography"
@@ -243,6 +259,7 @@ export default function HomePage() {
               </div>
             </div>
           </section>
+          <div className="light-trail" aria-hidden="true" />
           <section
             className="projects section"
             id="projects"
@@ -285,6 +302,7 @@ export default function HomePage() {
               <Workbench />
             </div>
           </section>
+          <LogoBurst />
           <section
             className="about section wrap"
             id="about"
@@ -369,6 +387,7 @@ export default function HomePage() {
               </div>
             </div>
           </section>
+          <div className="light-trail" aria-hidden="true" />
           <section
             className="contact section"
             id="contact"

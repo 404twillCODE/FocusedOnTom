@@ -84,7 +84,9 @@ export function createSceneUpdater() {
         5,
       ),
     );
-    const heroTravel = heroHeight * 0.68;
+    // The hero is pinned while the camera flies in; unpinned it scrolls away.
+    const pinned = heroHeight - height;
+    const heroTravel = pinned > height * 0.5 ? pinned : heroHeight * 0.68;
     const progress = reduced
       ? 0
       : clamp(-rects[0].top / Math.max(1, heroTravel));
