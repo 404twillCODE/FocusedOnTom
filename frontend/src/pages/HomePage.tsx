@@ -472,6 +472,7 @@ export default function HomePage() {
         </main>
         <div className="finale">
         <div className="horizon" aria-hidden="true">
+          <div className="horizon-stage">
           <div className="horizon-sun" />
           <div className="horizon-beams" />
           <svg className="horizon-ridge" viewBox="0 520 1920 220" preserveAspectRatio="none">
@@ -490,6 +491,7 @@ export default function HomePage() {
               </span>
             ))}
           </p>
+                  </div>
         </div>
         <div className="horizon-floor" aria-hidden="true" />
         <footer className="wrap footer home-footer">

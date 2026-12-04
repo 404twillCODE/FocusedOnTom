@@ -192,7 +192,7 @@ html:not(.motion-off) .upstate-pin { animation: pin-float 3.6s ease-in-out infin
 }
 
 /* ---------- finale: wordmark and grid that run into the footer ---------- */
-.finale { position: relative; overflow: hidden; isolation: isolate; }
+.finale { position: relative; overflow: clip; isolation: isolate; }
 .horizon { position: relative; height: clamp(300px, 62svh, 620px); display: grid; place-items: center; }
 .horizon-sun { position: absolute; left: 50%; top: 56%; width: min(80vw, 900px); aspect-ratio: 2 / 1; translate: -50% -50%; background: radial-gradient(closest-side, #ff805466, #a7dce926 55%, transparent); }
 .horizon p { position: relative; display: flex; gap: 0.26em; margin: 0; perspective: 700px; font: 800 clamp(30px, 9.4vw, 168px) / 1 Manrope, Arial, sans-serif; letter-spacing: -0.04em; }
@@ -207,8 +207,6 @@ html:not(.motion-off) .horizon-floor { animation: floor-run 2.4s linear infinite
 .finale .home-footer { position: relative; border-top: 0; background: transparent; }
 @supports (animation-timeline: view()) {
   @media (prefers-reduced-motion: no-preference) {
-    html:not(.motion-off) .horizon { view-timeline: --finale block; }
-    html:not(.motion-off) .horizon b { animation: letter-stand linear both; animation-timeline: --finale; animation-range: entry calc(5% + var(--i) * 3%) entry calc(55% + var(--i) * 3.5%); transform-origin: 50% 100%; }
   }
 }
 @keyframes letter-stand { from { transform: translate3d(0, 120px, -300px) rotateX(-100deg) rotateY(50deg); opacity: 0; } to { transform: none; opacity: 1; } }
@@ -253,8 +251,20 @@ html:not(.motion-off) .horizon i { animation: letter-wild 3.2s ease-in-out calc(
 @keyframes letter-wild { 0%, 58%, 100% { transform: none; color: #f4f0e8; } 66% { transform: translateY(-0.3em) rotateY(0deg) scale(1.18); color: #a7dce9; } 74% { transform: translateY(-0.18em) rotateY(360deg) scale(1.1); color: #ff8054; } 74.1% { transform: translateY(-0.18em) rotateY(0deg) scale(1.1); } 84% { transform: translateY(0.04em) scale(0.98); color: #ff8054; } }
 @supports (animation-timeline: view()) {
   @media (prefers-reduced-motion: no-preference) {
-    html:not(.motion-off) .horizon-sun { animation: sun-rise linear both; animation-timeline: --finale; animation-range: entry 0% entry 100%; }
   }
 }
 @keyframes sun-rise { from { transform: translateY(55%) scale(0.6); } to { transform: none; } }
 @media (prefers-reduced-motion: reduce) { .horizon-beams, .upstate-drive, .upstate-beam { animation: none !important; } .upstate-drive { opacity: 0; } }
+
+/* ---------- finale, level three: a pinned show played by scrolling ---------- */
+.horizon { --boom: 1; --warp: 1; height: auto; display: block; }
+.horizon-stage { position: relative; width: 100%; height: clamp(460px, 90svh, 900px); display: grid; place-items: center; overflow: hidden; }
+.finale-sky { z-index: 3; pointer-events: none; }
+.horizon p { opacity: var(--boom); scale: calc(1 + (1 - var(--boom)) * 2.4); margin-top: -4%; }
+.horizon-sun { opacity: calc(var(--boom) * 0.62); scale: calc(0.35 + var(--boom) * 0.65); }
+.horizon-beams { opacity: var(--warp); scale: calc(0.5 + var(--boom) * 0.5); }
+.horizon-ridge { translate: 0 calc((1 - var(--boom)) * 100%); }
+@media (prefers-reduced-motion: no-preference) {
+  html:not(.motion-off) .horizon { height: 340svh; }
+  html:not(.motion-off) .horizon-stage { position: sticky; top: 0; height: 100svh; }
+}
