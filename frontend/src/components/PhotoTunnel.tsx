@@ -38,6 +38,7 @@ export default function PhotoTunnel() {
     let frame = 0,
       shown = -1,
       last = 0;
+    const readout = element.querySelector<HTMLElement>(".tunnel-readout");
     function draw(time: number) {
       frame = 0;
       const box = element!.getBoundingClientRect();
@@ -63,6 +64,8 @@ export default function PhotoTunnel() {
       const travel = Math.max(0, (shown - 0.12) / 0.88);
       const camera = -2700 + travel * (cards.length * SPACING + 2200);
       const narrow = innerWidth <= 760;
+      let nearest = -1,
+        best = 0.75;
       cards.forEach((card, index) => {
         const z = camera - index * SPACING - 150;
         const opacity =
@@ -76,7 +79,18 @@ export default function PhotoTunnel() {
         card.style.visibility = opacity > 0.02 ? "visible" : "hidden";
         // Only cards large enough to aim at take clicks.
         card.style.pointerEvents = opacity > 0.6 ? "auto" : "none";
+        if (opacity > best) {
+          best = opacity;
+          nearest = index;
+        }
       });
+      // What the closest photograph was taken with, from its own details.
+      const photo = shots[nearest]?.photo;
+      const details = photo
+        ? photo.techCaption ||
+          [photo.camera, photo.lens, photo.settings].filter(Boolean).join(" · ")
+        : "";
+      if (readout && readout.textContent !== details) readout.textContent = details;
       if (shown !== target) request();
     }
     const request = () => {
@@ -106,6 +120,7 @@ export default function PhotoTunnel() {
           <em>VIEWFINDER.</em>
           <small>SCROLL TO FLY THROUGH ↓</small>
         </p>
+        <p className="tunnel-readout" aria-hidden="true" />
         {shots.map(({ collection, photo }) => (
           <a
             key={photo.id}

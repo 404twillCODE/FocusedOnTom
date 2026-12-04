@@ -2,6 +2,8 @@ import { TE_VISUALS_ORIGIN, TE_VISUALS_TOM_PORTFOLIO } from "../../../shared/te-
 import { useState } from "react";
 import { farRidge, nearRidge } from "../lib/heroRidge";
 import PhotoTunnel from "../components/PhotoTunnel";
+import FilmStrip from "../components/FilmStrip";
+import UpstateMap from "../components/UpstateMap";
 import LogoBurst from "../components/LogoBurst";
 import SiteHeader from "../components/SiteHeader";
 import { MotionToggle } from "../motion/MotionProvider";
@@ -297,6 +299,7 @@ export default function HomePage() {
             </div>
           </section>
           <LogoBurst />
+          <FilmStrip />
           <section
             className="about section wrap"
             id="about"
@@ -381,6 +384,7 @@ export default function HomePage() {
               </div>
             </div>
           </section>
+          <UpstateMap />
           <section
             className="contact section"
             id="contact"

@@ -4,6 +4,7 @@
  * Two canvases so the title can sit between the sky and the land. If WebGL or
  * motion is unavailable, the still SVG layers underneath stay visible.
  */
+import { daytime } from "./daytime";
 import { farRidge, nearRidge } from "../lib/heroRidge";
 
 const VERTEX = `attribute vec2 corner; varying vec2 screen;
@@ -14,7 +15,8 @@ precision highp float;
 varying vec2 screen;
 uniform sampler2D back;
 uniform vec2 view, look;
-uniform float time, dive;
+uniform float time, dive, stars;
+uniform vec3 tint, lift;
 
 float hash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
 float noise(vec2 p) {
@@ -41,7 +43,12 @@ void main() {
   vec3 c = texture2D(back, q + drift * .018 * high).rgb;
   float wisp = smoothstep(.45, .85, cloud(q * vec2(2.4, 6.) + vec2(time * .022, 0.)));
   c += vec3(.07, .09, .09) * wisp * high;
-  gl_FragColor = vec4(c * .92, 1.);
+  c = c * .92 * tint + lift;
+  // stars, only after dark and only high up
+  vec2 cell = floor(q * vec2(220., 150.));
+  float star = step(.991, hash(cell)) * smoothstep(.35, .05, length(fract(q * vec2(220., 150.)) - .5));
+  c += star * stars * smoothstep(.45, .2, q.y) * (.45 + .35 * sin(time * 1.7 + hash(cell + 3.) * 40.));
+  gl_FragColor = vec4(c, 1.);
 }`;
 
 const LAND = `${COMMON}
@@ -83,7 +90,7 @@ void main() {
   vec4 pine = texture2D(tree, t);
   result = over(result, pine.rgb, pine.a * step(0., t.x));
 
-  gl_FragColor = vec4(result.rgb * .92, result.a);
+  gl_FragColor = vec4(result.rgb * .92 * tint + lift * result.a, result.a);
 }`;
 
 type Source = HTMLImageElement | HTMLCanvasElement;
@@ -149,6 +156,10 @@ function painter(
     look = at("look"),
     time = at("time"),
     dive = at("dive");
+  const light = daytime();
+  gl.uniform3fv(at("tint"), light.tint);
+  gl.uniform3fv(at("lift"), light.lift);
+  gl.uniform1f(at("stars"), light.stars);
   return {
     draw(
       seconds: number,
@@ -186,6 +197,7 @@ export function startHeroScene() {
     reduced.matches;
 
   const stage = hero.querySelector<HTMLElement>(".hero-stage");
+  hero.dataset.time = daytime().name;
   let painters: NonNullable<ReturnType<typeof painter>>[] = [],
     frame = 0,
     last = 0,

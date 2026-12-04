@@ -145,3 +145,68 @@ html:not(.motion-off) #contact-card.contact-letter { transform: perspective(900p
 html:not(.motion-off) .horizon-floor { animation: floor-run 3s linear infinite; }
 @keyframes floor-run { to { background-position: 0 0, 0 80px; } }
 @media (prefers-reduced-motion: reduce) { .horizon-floor { animation: none !important; } }
+
+/* ---------- shutter: albums and photographs open through an iris ---------- */
+@media (prefers-reduced-motion: no-preference) {
+  html:not(.motion-off) dialog#gallery-dialog[open],
+  html:not(.motion-off) dialog#viewer[open] { animation: iris-open 0.75s cubic-bezier(0.65, 0, 0.25, 1) backwards; }
+  /* ---------- photographs turn like pages in space ---------- */
+  html:not(.motion-off) #viewer[data-turn="next"] #viewer-image { animation: turn-next 0.55s cubic-bezier(0.2, 0.8, 0.2, 1) backwards; }
+  html:not(.motion-off) #viewer[data-turn="prev"] #viewer-image { animation: turn-prev 0.55s cubic-bezier(0.2, 0.8, 0.2, 1) backwards; }
+}
+@keyframes iris-open {
+  from { clip-path: polygon(50% 47%, 52% 48.5%, 52% 51.5%, 50% 53%, 48% 51.5%, 48% 48.5%); }
+  to { clip-path: polygon(50% -60%, 160% 0%, 160% 100%, 50% 160%, -60% 100%, -60% 0%); }
+}
+@keyframes turn-next { from { opacity: 0; transform: perspective(1200px) translateX(24%) rotateY(-48deg) scale(0.88); } }
+@keyframes turn-prev { from { opacity: 0; transform: perspective(1200px) translateX(-24%) rotateY(48deg) scale(0.88); } }
+
+/* ---------- camera readout in the tunnel ---------- */
+.tunnel-readout { position: absolute; left: 50%; bottom: 5%; translate: -50% 0; z-index: 2; max-width: 92%; margin: 0; padding: 9px 18px; border: 1px solid #c4e0ed2e; border-radius: 99px; background: #080b0ecc; font: 11px ui-monospace, Consolas, monospace; letter-spacing: 0.14em; text-transform: uppercase; text-align: center; color: #d7e9ef; pointer-events: none; }
+.tunnel-readout:empty { display: none; }
+.tunnel-readout::before { content: "● "; color: #ff8054; }
+
+/* ---------- film roll ---------- */
+.film-strip { padding-block: 40px 56px; overflow: hidden; perspective: 1300px; }
+.film-label { margin: 0 0 22px; text-align: center; font: 10px ui-monospace, Consolas, monospace; letter-spacing: 0.34em; color: #ff946d; }
+.film-window { overflow-x: auto; scrollbar-width: none; transform: rotateX(8deg) rotateZ(-2deg); }
+.film-reel { display: flex; gap: 14px; width: max-content; padding: 26px 20px; background: #05080a; border-block: 1px solid #c4e0ed26; position: relative; }
+.film-reel::before, .film-reel::after { content: ""; position: absolute; left: 0; right: 0; height: 9px; background: repeating-linear-gradient(90deg, #c4e0ed40 0 12px, transparent 12px 28px); }
+.film-reel::before { top: 8px; } .film-reel::after { bottom: 8px; }
+.film-reel a { position: relative; display: block; width: clamp(200px, 24vw, 340px); aspect-ratio: 3 / 2; border: 1px solid transparent; }
+.film-reel a:is(:hover, :focus-visible) { border-color: #ff8054; }
+.film-reel img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.film-reel span { position: absolute; left: 8px; bottom: 8px; padding: 4px 8px; background: #080b0ed9; font: 9px ui-monospace, Consolas, monospace; letter-spacing: 0.1em; text-transform: uppercase; color: #d7e9ef; }
+
+/* ---------- upstate map ---------- */
+.upstate { text-align: center; padding-block: 50px 30px; }
+.upstate h2 { margin: 0 0 10px; font-size: clamp(40px, 6vw, 84px); letter-spacing: -0.06em; line-height: 1; }
+.upstate h2 em { font-style: normal; color: #a7dce9; }
+.upstate > p { margin: 0; color: #a9bfcd; }
+.upstate-stage { perspective: 1100px; max-width: 880px; margin: -10px auto 0; }
+.upstate-stage svg { width: 100%; height: auto; overflow: visible; transform: rotateX(42deg); transform-origin: 50% 60%; }
+.upstate-shadow { fill: #05080a; stroke: #ff805466; stroke-width: 2; translate: 0 22px; }
+.upstate-land { fill: #12222c; stroke: #a7dce9; stroke-width: 2.5; stroke-linejoin: round; }
+.upstate-dot { fill: #ff8054; }
+.upstate-ping { fill: none; stroke: #ff8054; stroke-width: 2; opacity: 0; }
+.upstate text { fill: #d7e9ef; font: 15px ui-monospace, Consolas, monospace; letter-spacing: 0.12em; text-anchor: middle; }
+html:not(.motion-off) .upstate-ping { animation: map-ping 2.8s ease-out infinite; }
+@keyframes map-ping { from { opacity: 0.9; transform: scale(1); } to { opacity: 0; transform: scale(3.6); } }
+@media (max-width: 760px) { .upstate text { font-size: 24px; } }
+@media (prefers-reduced-motion: reduce) { .upstate-ping { animation: none !important; } }
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    html:not(.motion-off) .film-window { overflow: hidden; }
+    html:not(.motion-off) .film-reel { animation: film-roll linear both; animation-timeline: --film; }
+    html:not(.motion-off) .film-strip { view-timeline: --film block; }
+    html:not(.motion-off) .upstate-stage svg { animation: map-settle linear both; animation-timeline: view(); animation-range: entry 0% cover 50%; }
+  }
+}
+@keyframes film-roll { from { transform: translateX(0); } to { transform: translateX(calc(-100% + 100vw)); } }
+@keyframes map-settle { from { transform: rotateX(72deg) rotateZ(-14deg) scale(0.82); opacity: 0.2; } to { transform: rotateX(42deg); opacity: 1; } }
+
+/* ---------- time of day, for the still layers (motion off) ---------- */
+.hero-depth[data-time="dawn"] .hero-depth-photo { filter: sepia(0.18) hue-rotate(-12deg) brightness(1.04); }
+.hero-depth[data-time="dusk"] .hero-depth-photo { filter: sepia(0.35) saturate(1.2) hue-rotate(-18deg) brightness(0.92); }
+.hero-depth[data-time="night"] .hero-depth-photo { filter: brightness(0.5) saturate(0.75) hue-rotate(18deg); }
+@media (max-width: 760px) { .upstate g:nth-of-type(2) text, .upstate g:nth-of-type(4) text { display: none; } }

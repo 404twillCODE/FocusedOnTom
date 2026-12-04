@@ -345,6 +345,7 @@ export function PhotoViewer({ collection, photos, index, onClose }: ViewerProps)
     if (open && !element.open) {
       element.showModal();
     } else if (!open && element.open) {
+      delete element.dataset.turn;
       element.close();
     }
   }, [open]);
@@ -360,6 +361,7 @@ export function PhotoViewer({ collection, photos, index, onClose }: ViewerProps)
   }, [resetZoom]);
   function move(delta: number) {
     if (!collection || !photos.length) return;
+    dialog.current!.dataset.turn = delta > 0 ? "next" : "prev";
     replaceRoute(
       `photo/${collection.id}/${photos[(index + delta + photos.length) % photos.length].id}`,
     );
@@ -556,6 +558,7 @@ export function PhotoViewer({ collection, photos, index, onClose }: ViewerProps)
           }}
         >
           {photo && <img
+            key={photo.id}
             ref={image}
             id="viewer-image"
             src={photo ? safeUrl(photo.url) : undefined}
@@ -601,7 +604,11 @@ export function PhotoViewer({ collection, photos, index, onClose }: ViewerProps)
               type="button"
               aria-label={`Show photograph ${start + offset + 1}`}
               aria-current={item.id === photo?.id}
-              onClick={() => replaceRoute(`photo/${collection!.id}/${item.id}`)}
+              onClick={() => {
+                dialog.current!.dataset.turn =
+                  start + offset > index ? "next" : "prev";
+                replaceRoute(`photo/${collection!.id}/${item.id}`);
+              }}
             >
               <img
                 src={safeUrl(item.thumbnailUrl || item.url)}
