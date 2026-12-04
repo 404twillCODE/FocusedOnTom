@@ -254,7 +254,6 @@ export default function HomePage() {
               </div>
             </div>
           </section>
-          <div className="light-trail" aria-hidden="true" />
           <section
             className="projects section"
             id="projects"
@@ -382,7 +381,6 @@ export default function HomePage() {
               </div>
             </div>
           </section>
-          <div className="light-trail" aria-hidden="true" />
           <section
             className="contact section"
             id="contact"
@@ -468,6 +466,10 @@ export default function HomePage() {
             </div>
           </section>
         </main>
+        <div className="horizon" aria-hidden="true">
+          <div className="horizon-floor" />
+          <p>FOCUSED ON TOM.</p>
+        </div>
         <footer className="wrap footer home-footer">
           <a className="brand" href="#home">
             <span className="brand-mark" aria-hidden="true">

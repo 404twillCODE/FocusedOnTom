@@ -72,15 +72,10 @@ html:not(.motion-off) .collection-card .collection-image { transform: none; }
 @keyframes focus-pull { from { filter: blur(11px); } }
 @keyframes focus-lock { 0% { opacity: 0; scale: 1.12; } 25%, 65% { opacity: 1; scale: 1; } 100% { opacity: 0; } }
 
-/* ---------- pacing and light trails ---------- */
+/* ---------- pacing ---------- */
 .projects.section, .projects.section.pinned-code { padding-block: 24px 48px; border-top: 0; }
 .about.section { padding-block: 20px 40px; }
 .contact.section { min-height: 0; padding-block: 24px 50px; border-top: 0; }
-.light-trail { position: relative; width: 1px; height: 96px; margin: 18px auto; overflow: hidden; background: linear-gradient(transparent, #a7dce940, transparent); }
-.light-trail::after { content: ""; position: absolute; left: 0; top: 0; width: 1px; height: 42px; background: linear-gradient(transparent, #ff8054); }
-html:not(.motion-off) .light-trail::after { animation: trail-run 2.2s cubic-bezier(0.5, 0, 0.5, 1) infinite; }
-@keyframes trail-run { from { translate: 0 -42px; } to { translate: 0 96px; } }
-
 /* ---------- phones: lighter version ---------- */
 @media (max-width: 760px) {
   .hero.hero-depth { height: 220svh; }
@@ -95,11 +90,10 @@ html:not(.motion-off) .light-trail::after { animation: trail-run 2.2s cubic-bezi
 /* ---------- motion off ---------- */
 html.motion-off .hero.hero-depth { height: auto; }
 html.motion-off .hero-depth .hero-stage { position: relative; top: 0; }
-html.motion-off .light-trail { height: 40px; }
 @media (prefers-reduced-motion: reduce) {
   .hero.hero-depth { height: auto; }
   .hero-depth .hero-stage { position: relative; top: 0; }
-  .hero-fog, .light-trail::after { animation: none !important; }
+  .hero-fog { animation: none !important; }
 }
 
 /* ---------- live hero scene ---------- */
@@ -130,3 +124,24 @@ html:not(.motion-off) #contact-card.contact-letter { transform: perspective(900p
 .collection-pagination .collection-more { display: inline-flex; align-items: center; gap: 18px; min-height: 56px; padding: 7px 8px 7px 28px; border: 1px solid #c4e0ed2e; border-radius: 99px; background: linear-gradient(135deg, #c2e7f014, #c2e7f005); box-shadow: inset 0 1px 0 #ffffff0d, 0 18px 40px #0004; color: #eef4f6; font: 600 14px Manrope, Arial, sans-serif; letter-spacing: -0.01em; }
 .collection-pagination .collection-more-icon { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; background: #ff8054; color: #101316; }
 .collection-pagination .collection-more:is(:hover, :focus-visible) { border-color: #ff805499; background: linear-gradient(135deg, #ff805421, #c2e7f008); }
+
+/* ---------- scroll-driven depth: things swing into place, then hold still ---------- */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    html:not(.motion-off) .collection-grid { perspective: 1400px; }
+    html:not(.motion-off) .collection-grid .collection-card { animation: card-stand linear both; animation-timeline: view(); animation-range: entry 0% entry 75%; transform-origin: 50% 100%; }
+    html:not(.motion-off) .about .portrait > img { animation: portrait-turn linear both; animation-timeline: view(); animation-range: entry 0% cover 45%; }
+    html:not(.motion-off) .horizon p { animation: wordmark-stand linear both; animation-timeline: view(); animation-range: entry 10% entry 100%; }
+  }
+}
+@keyframes card-stand { from { opacity: 0.25; transform: translateY(60px) rotateX(38deg) scale(0.92); } to { opacity: 1; transform: none; } }
+@keyframes portrait-turn { from { transform: perspective(1100px) rotateY(-34deg) scale(0.9); filter: brightness(0.55); } to { transform: perspective(1100px) rotateY(0deg) scale(1); filter: none; } }
+
+/* ---------- closing horizon ---------- */
+.horizon { position: relative; height: clamp(240px, 42svh, 420px); overflow: hidden; perspective: 500px; display: grid; place-items: center; }
+.horizon p { position: relative; z-index: 1; margin: 0 0 6%; white-space: nowrap; font: 800 clamp(30px, 8.6vw, 150px) / 1 Manrope, Arial, sans-serif; letter-spacing: -0.06em; background: linear-gradient(#f4f0e8 30%, #a7dce933); -webkit-background-clip: text; background-clip: text; color: transparent; }
+@keyframes wordmark-stand { from { transform: translateY(70px) rotateX(70deg); opacity: 0; } to { transform: none; opacity: 1; } }
+.horizon-floor { position: absolute; left: -50%; right: -50%; bottom: 0; height: 120%; transform-origin: 50% 100%; transform: rotateX(76deg); background: repeating-linear-gradient(90deg, #a7dce93d 0 1px, transparent 1px 80px), repeating-linear-gradient(#ff805459 0 1px, transparent 1px 80px); -webkit-mask-image: linear-gradient(transparent, #000 65%); mask-image: linear-gradient(transparent, #000 65%); }
+html:not(.motion-off) .horizon-floor { animation: floor-run 3s linear infinite; }
+@keyframes floor-run { to { background-position: 0 0, 0 80px; } }
+@media (prefers-reduced-motion: reduce) { .horizon-floor { animation: none !important; } }

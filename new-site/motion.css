@@ -258,3 +258,9 @@ html.motion-off .hero-depth .title-row {
     animation: none;
   }
 }
+
+/* The split title colours each letter itself. A gradient left on the row paints
+   as a solid block over the letters while they rise (seen over the "F"). */
+.hero-depth .title-row[data-split] {
+  background: none;
+}
