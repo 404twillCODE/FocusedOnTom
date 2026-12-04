@@ -64,7 +64,7 @@ void main() {
   result = over(result, texture2D(back, f).rgb, texture2D(farMask, f).a);
   result = mist(result, .56 + dive * .03, .045, .018, .34 + dive * .1);
 
-  vec2 n = layer(.74, vec2(0.), .008);
+  vec2 n = layer(.66, vec2(0.), .007);
   vec3 land = texture2D(back, n).rgb;
   // water: teal pixels low in the picture ripple and catch the light
   float water = smoothstep(.62, .66, n.y) * smoothstep(1.5, 2.1, land.g / (land.r + .02)) * smoothstep(.2, .3, land.g);
@@ -237,13 +237,13 @@ export function startHeroScene() {
     if (loading) return;
     loading = true;
     try {
-      const [back, hill, tree] = await Promise.all(
-        ["back", "hill", "tree"].map((name) =>
+      const [back, skyPlate, hill, tree] = await Promise.all(
+        ["back", "sky", "hill", "tree"].map((name) =>
           load(`/assets/hero/depth-${name}.webp`),
         ),
       );
       if (stopped) return;
-      const first = painter(sky!, SKY, { back });
+      const first = painter(sky!, SKY, { back: skyPlate });
       const second = painter(ground!, LAND, {
         back,
         farMask: mask(farRidge),

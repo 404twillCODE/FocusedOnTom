@@ -162,14 +162,6 @@ export default function HomePage() {
                     02 / BUFFALO CARS &amp; COFFEE <b aria-hidden="true">↗</b>
                   </span>
                 </a>
-                <a
-                  className="hero-depth-credit"
-                  href="#photo/626965f0-d81e-4a23-8e4f-720993307d18/9a8c7263-b02a-4d6c-a593-24db3ff4a4ce"
-                  aria-label="View Out There, a turquoise lake surrounded by forested mountains"
-                >
-                  <span>03 / OUT THERE</span>
-                  <span aria-hidden="true">↗</span>
-                </a>
               </div>
               <div className="hero-intro">
                 <span className="tiny-label">
