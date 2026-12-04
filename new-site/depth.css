@@ -161,34 +161,37 @@ html:not(.motion-off) #contact-card.contact-letter { transform: perspective(900p
 @keyframes frame-split { from { transform: translate(14px, -14px); opacity: 0; } to { transform: translate(-14px, -14px); opacity: 0.55; } }
 @keyframes sheen-pass { 0% { opacity: 1; background-position: 150% 0; } 100% { opacity: 1; background-position: -50% 0; } }
 
-/* ---------- upstate map: raised slab, upright pins ---------- */
+/* ---------- upstate map: relief model from real elevation data ---------- */
 .upstate { text-align: center; padding-block: 50px 40px; }
 .upstate h2 { margin: 0 0 10px; font-size: clamp(40px, 6vw, 84px); letter-spacing: -0.06em; line-height: 1; }
 .upstate h2 em { font-style: normal; color: #a7dce9; }
 .upstate > p { margin: 0; color: #a9bfcd; }
-.upstate-stage { max-width: 940px; margin: 8px auto 0; }
+.upstate-stage { max-width: 1100px; margin: 8px auto 0; }
 .upstate-stage svg { display: block; width: 100%; height: auto; overflow: visible; }
-.upstate-slab { filter: drop-shadow(0 30px 28px #000c); }
-.upstate-land { stroke: #a7dce9; stroke-width: 1.8; stroke-linejoin: round; }
-.upstate-lake { fill: none; stroke: #a7dce9; stroke-width: 4; stroke-linecap: round; opacity: 0.55; }
-.upstate text { font: 600 15px ui-monospace, Consolas, monospace; letter-spacing: 0.1em; fill: #eef4f6; paint-order: stroke; stroke: #080b0e; stroke-width: 4px; }
-.upstate text.upstate-water { fill: #5f8595; font-size: 11px; letter-spacing: 0.3em; }
-.upstate-pin path { stroke: #ff8054; stroke-width: 2; }
-.upstate-pin circle { fill: #ff8054; stroke: #fff4; stroke-width: 3; }
-.upstate-ping { fill: none; stroke: #ff8054; stroke-width: 2; opacity: 0; }
+.upstate-relief { filter: drop-shadow(0 34px 30px #000d); }
+.upstate-trace { fill: none; stroke: #a7dce9; stroke-width: 1.6; stroke-linejoin: round; stroke-dasharray: 1; opacity: 0.75; }
+.upstate text { font: 600 21px ui-monospace, Consolas, monospace; letter-spacing: 0.08em; fill: #fff; paint-order: stroke; stroke: #080b0ecc; stroke-width: 5px; stroke-linejoin: round; }
+.upstate text.upstate-area { text-anchor: middle; font-size: 19px; font-weight: 600; letter-spacing: 0.32em; fill: #eef4f6; stroke-width: 5px; }
+.upstate-place > path { stroke: #fff; stroke-width: 2; }
+.upstate-place > circle { fill: #ff8054; stroke: #fff; stroke-width: 3; }
+.upstate-foot { fill: #000a; }
+.upstate-ping { fill: none; stroke: #ff8054; stroke-width: 2.5; opacity: 0; }
 html:not(.motion-off) .upstate-ping { animation: map-ping 2.8s ease-out infinite; }
-html:not(.motion-off) .upstate-pin { animation: pin-float 3.6s ease-in-out infinite alternate; }
-@keyframes map-ping { from { opacity: 0.9; transform: scale(1); } to { opacity: 0; transform: scale(3.4); } }
-@keyframes pin-float { to { translate: 0 -5px; } }
+@keyframes map-ping { from { opacity: 0.9; transform: scale(1); } to { opacity: 0; transform: scale(3); } }
+.upstate-credit { display: block; margin-top: 8px; font: 10px ui-monospace, Consolas, monospace; letter-spacing: 0.06em; color: #6f8c9f; }
 @supports (animation-timeline: view()) {
   @media (prefers-reduced-motion: no-preference) {
-    html:not(.motion-off) .upstate-stage svg { animation: map-rise linear both; animation-timeline: view(); animation-range: entry 0% cover 45%; }
+    html:not(.motion-off) .upstate-stage { view-timeline: --map block; }
+    html:not(.motion-off) .upstate-stage svg { animation: map-rise linear both; animation-timeline: --map; animation-range: entry 0% cover 48%; }
+    html:not(.motion-off) .upstate-trace { animation: map-trace linear both; animation-timeline: --map; animation-range: entry 15% cover 55%; }
   }
 }
-@keyframes map-rise { from { transform: perspective(900px) rotateX(55deg) scale(0.8); opacity: 0.1; } to { transform: none; opacity: 1; } }
+@keyframes map-trace { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+@keyframes map-rise { from { transform: perspective(1100px) rotateX(46deg) scale(0.82); opacity: 0.15; } to { transform: none; opacity: 1; } }
 @media (max-width: 760px) {
-  .upstate text { font-size: 27px; stroke-width: 6px; }
-  .upstate text.upstate-water, .upstate g:nth-of-type(2) text, .upstate g:nth-of-type(4) text { display: none; }
+  .upstate text { font-size: 42px; stroke-width: 9px; }
+  .upstate text.upstate-area { display: none; }
+  .upstate-place:nth-of-type(2) text, .upstate-place:nth-of-type(4) text { display: none; }
 }
 
 /* ---------- finale: wordmark and grid that run into the footer ---------- */
@@ -210,29 +213,7 @@ html:not(.motion-off) .horizon-floor { animation: floor-run 2.4s linear infinite
   }
 }
 @keyframes letter-stand { from { transform: translate3d(0, 120px, -300px) rotateX(-100deg) rotateY(50deg); opacity: 0; } to { transform: none; opacity: 1; } }
-@media (prefers-reduced-motion: reduce) { .horizon-floor, .horizon i, .upstate-ping, .upstate-pin { animation: none !important; } }
-
-/* ---------- map, level two: traced coastline, driving lights, peaks, beacons ---------- */
-.upstate-trace { fill: none; stroke: #ff8054; stroke-width: 3.5; stroke-linejoin: round; stroke-dasharray: 1; filter: drop-shadow(0 0 8px #ff8054); }
-.upstate-road { fill: none; stroke: #a7dce955; stroke-width: 2.5; stroke-dasharray: 2 7; stroke-linecap: round; }
-.upstate-drive { fill: none; stroke: #ffd2b8; stroke-width: 4.5; stroke-linecap: round; stroke-dasharray: 0.07 0.93; opacity: 0; filter: drop-shadow(0 0 7px #ff8054); }
-.upstate-beam { opacity: 0.5; mix-blend-mode: screen; }
-.upstate-peak { filter: drop-shadow(0 5px 3px #0009); }
-html:not(.motion-off) .upstate-drive { opacity: 1; animation: map-drive 4.2s linear infinite; }
-html:not(.motion-off) .upstate-beam { animation: map-beam 2.6s ease-in-out infinite alternate; }
-@keyframes map-drive { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
-@keyframes map-beam { from { opacity: 0.15; } to { opacity: 0.85; } }
-@supports (animation-timeline: view()) {
-  @media (prefers-reduced-motion: no-preference) {
-    html:not(.motion-off) .upstate-stage { view-timeline: --map block; }
-    html:not(.motion-off) .upstate-trace { animation: map-trace linear both; animation-timeline: --map; animation-range: entry 15% cover 55%; }
-    html:not(.motion-off) .upstate-stage svg { animation: map-rise linear both; animation-timeline: --map; animation-range: entry 0% cover 48%; }
-    html:not(.motion-off) .upstate-peak path { animation: peak-grow linear both; animation-timeline: --map; animation-range: entry 60% cover 50%; transform-origin: 0 0; }
-  }
-}
-@keyframes map-trace { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
-@keyframes peak-grow { from { transform: scaleY(0); } to { transform: scaleY(1); } }
-@keyframes map-rise { from { transform: perspective(900px) rotateX(62deg) rotateZ(-11deg) scale(0.7); opacity: 0.1; } to { transform: none; opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .horizon-floor, .horizon i, .upstate-ping { animation: none !important; } }
 
 /* ---------- finale, level two: sunset, ridges, light beams, fireworks ---------- */
 .horizon { height: clamp(420px, 88svh, 860px); cursor: pointer; }
@@ -254,7 +235,7 @@ html:not(.motion-off) .horizon i { animation: letter-wild 3.2s ease-in-out calc(
   }
 }
 @keyframes sun-rise { from { transform: translateY(55%) scale(0.6); } to { transform: none; } }
-@media (prefers-reduced-motion: reduce) { .horizon-beams, .upstate-drive, .upstate-beam { animation: none !important; } .upstate-drive { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .horizon-beams { animation: none !important; } }
 
 /* ---------- finale, level three: a pinned show played by scrolling ---------- */
 .horizon { --boom: 1; --warp: 1; height: auto; display: block; }
