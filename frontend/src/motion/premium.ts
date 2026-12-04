@@ -11,11 +11,9 @@
 // Resolved lazily: the prerender step imports this module in Node, with no DOM.
 let root!: HTMLElement;
 let reducedMedia!: MediaQueryList;
-let finePointer!: MediaQueryList;
 function init() {
   root = document.documentElement;
   reducedMedia = matchMedia("(prefers-reduced-motion: reduce)");
-  finePointer = matchMedia("(hover: hover) and (pointer: fine)");
 }
 const still = () =>
   root.classList.contains("motion-off") || reducedMedia.matches;
@@ -143,8 +141,6 @@ function heroParallax(): () => void {
       [".hero-depth-print:nth-child(1)", -22, -12],
       [".hero-depth-print:nth-child(2)", -30, -16],
       [".hero-intro", 5, 3],
-      [".hero-layer-hill", -9, -4],
-      [".hero-layer-tree", -24, -10],
     ] as const
   ).flatMap(([selector, dx, dy]) => {
     const el = stage.querySelector<HTMLElement>(selector);
@@ -183,156 +179,6 @@ function heroParallax(): () => void {
     removeEventListener("pointermove", move);
     document.removeEventListener("pointerleave", leave);
     for (const { el } of layers) el.style.translate = "";
-  };
-}
-
-/* ------------------------------------------------------------------ */
-/* 3. Magnetic controls + 3D tilt on photograph cards.                  */
-/*    Pointer events only record coordinates; all geometry reads and    */
-/*    style writes happen once per frame, magnet boxes are cached.      */
-/* ------------------------------------------------------------------ */
-const TILT = ".collection-image";
-const MAGNET =
-  ".header-contact, .text-link, .contact-topics > a, .contact-topics > button, .collection-more, .scroll-invitation";
-
-function interactive(): () => void {
-  if (!finePointer.matches) return () => {};
-  type Spring = { x: number; y: number; tx: number; ty: number };
-  const tilts = new Map<HTMLElement, Spring>();
-  const magnets = new Map<HTMLElement, Spring>();
-  let boxes: {
-    el: HTMLElement;
-    l: number;
-    r: number;
-    t: number;
-    b: number;
-  }[] = [];
-  let boxStamp = -1e9;
-  let activeTilt: HTMLElement | null = null;
-  const pointer = { x: 0, y: 0, target: null as Element | null, dirty: false };
-
-  const spring = (map: Map<HTMLElement, Spring>, el: HTMLElement) => {
-    let value = map.get(el);
-    if (!value) map.set(el, (value = { x: 0, y: 0, tx: 0, ty: 0 }));
-    return value;
-  };
-  const measureBoxes = (now: number) => {
-    boxStamp = now;
-    boxes = [...document.querySelectorAll<HTMLElement>(MAGNET)].map((el) => {
-      const r = el.getBoundingClientRect();
-      return {
-        el,
-        l: r.left + scrollX,
-        r: r.right + scrollX,
-        t: r.top + scrollY,
-        b: r.bottom + scrollY,
-      };
-    });
-  };
-  /** Resolve where the pointer is, once per frame, before any writes. */
-  const resolve = (now: number) => {
-    pointer.dirty = false;
-    const { x: px, y: py } = pointer;
-    const target = pointer.target?.closest<HTMLElement>(TILT) ?? null;
-    if (activeTilt && activeTilt !== target) {
-      const old = tilts.get(activeTilt);
-      if (old) old.tx = old.ty = 0;
-    }
-    activeTilt = target;
-    if (target) {
-      const rect = target.getBoundingClientRect();
-      const s = spring(tilts, target);
-      s.tx = clamp((px - rect.left) / rect.width, 0, 1) * 2 - 1;
-      s.ty = clamp((py - rect.top) / rect.height, 0, 1) * 2 - 1;
-    }
-    if (now - boxStamp > 1500) measureBoxes(now);
-    const ax = px + scrollX,
-      ay = py + scrollY,
-      halo = 34;
-    for (const box of boxes) {
-      const inside =
-        ax > box.l - halo &&
-        ax < box.r + halo &&
-        ay > box.t - halo &&
-        ay < box.b + halo;
-      const known = magnets.get(box.el);
-      if (inside) {
-        const s = spring(magnets, box.el);
-        const reach = Math.min(14, Math.max(5, (box.r - box.l) * 0.12));
-        s.tx = clamp((ax - (box.l + box.r) / 2) * 0.32, -reach, reach);
-        s.ty = clamp(
-          (ay - (box.t + box.b) / 2) * 0.4,
-          -reach * 0.7,
-          reach * 0.7,
-        );
-      } else if (known) known.tx = known.ty = 0;
-    }
-  };
-
-  const step: Task = (dt, now) => {
-    const calm = still();
-    if (pointer.dirty && !calm) resolve(now);
-    let busy = false;
-    for (const [el, s] of tilts) {
-      if (calm) s.tx = s.ty = 0;
-      s.x = damp(s.x, s.tx, 10, dt);
-      s.y = damp(s.y, s.ty, 10, dt);
-      if (!s.tx && !s.ty && Math.abs(s.x) < 0.01 && Math.abs(s.y) < 0.01) {
-        el.style.transform = "";
-        el.style.removeProperty("--tilt-x");
-        el.style.removeProperty("--tilt-y");
-        tilts.delete(el);
-        continue;
-      }
-      busy = true;
-      el.style.transform = `perspective(1100px) rotateX(${(-s.y * 4.5).toFixed(2)}deg) rotateY(${(s.x * 6).toFixed(2)}deg)`;
-      el.style.setProperty("--tilt-x", `${(50 + s.x * 50).toFixed(0)}%`);
-      el.style.setProperty("--tilt-y", `${(50 + s.y * 50).toFixed(0)}%`);
-    }
-    for (const [el, s] of magnets) {
-      if (calm) s.tx = s.ty = 0;
-      s.x = damp(s.x, s.tx, 12, dt);
-      s.y = damp(s.y, s.ty, 12, dt);
-      if (!s.tx && !s.ty && Math.abs(s.x) < 0.05 && Math.abs(s.y) < 0.05) {
-        el.style.translate = "";
-        magnets.delete(el);
-        continue;
-      }
-      busy = true;
-      el.style.translate = `${s.x.toFixed(2)}px ${s.y.toFixed(2)}px`;
-    }
-    return busy || pointer.dirty;
-  };
-
-  const move = (event: PointerEvent) => {
-    if (event.pointerType !== "mouse") return;
-    pointer.x = event.clientX;
-    pointer.y = event.clientY;
-    pointer.target = event.target as Element | null;
-    pointer.dirty = true;
-    wake(step);
-  };
-  const release = () => {
-    pointer.dirty = false;
-    for (const s of tilts.values()) s.tx = s.ty = 0;
-    for (const s of magnets.values()) s.tx = s.ty = 0;
-    activeTilt = null;
-    wake(step);
-  };
-  const stale = () => (boxStamp = -1e9);
-  addEventListener("pointermove", move, { passive: true });
-  document.addEventListener("pointerleave", release);
-  addEventListener("blur", release);
-  addEventListener("resize", stale);
-  return () => {
-    removeEventListener("pointermove", move);
-    document.removeEventListener("pointerleave", release);
-    removeEventListener("blur", release);
-    removeEventListener("resize", stale);
-    for (const el of tilts.keys()) el.style.transform = "";
-    for (const el of magnets.keys()) el.style.translate = "";
-    tilts.clear();
-    magnets.clear();
   };
 }
 
@@ -515,34 +361,6 @@ function decodeLabels(): () => void {
   };
 }
 
-/* ------------------------------------------------------------------ */
-/* 7. Cursor feedback: grows over targets, presses on click.            */
-/* ------------------------------------------------------------------ */
-const CURSOR_TARGET =
-  "a, button, summary, [role=button], .collection-card, .workbench-screen";
-function cursorStates(): () => void {
-  const cursor = () => document.querySelector<HTMLElement>(".theme-pointer");
-  const over = (event: PointerEvent) => {
-    if (event.pointerType !== "mouse") return;
-    const hot = !!(event.target as Element | null)?.closest(CURSOR_TARGET);
-    cursor()?.classList.toggle("is-hot", hot);
-  };
-  const down = (event: PointerEvent) => {
-    if (event.pointerType === "mouse") cursor()?.classList.add("is-down");
-  };
-  const up = () => cursor()?.classList.remove("is-down");
-  document.addEventListener("pointerover", over, { passive: true });
-  document.addEventListener("pointerdown", down, { passive: true });
-  addEventListener("pointerup", up, { passive: true });
-  addEventListener("blur", up);
-  return () => {
-    document.removeEventListener("pointerover", over);
-    document.removeEventListener("pointerdown", down);
-    removeEventListener("pointerup", up);
-    removeEventListener("blur", up);
-  };
-}
-
 export function startPremiumMotion() {
   init();
   // The loop pauses while the tab is hidden; pick up where it left off.
@@ -556,11 +374,9 @@ export function startPremiumMotion() {
   const stops = [
     () => document.removeEventListener("visibilitychange", resume),
     heroParallax(),
-    interactive(),
     velocityRibbon(),
     anchorTravel(),
     decodeLabels(),
-    cursorStates(),
   ];
   return () => {
     stops.forEach((stop) => stop());

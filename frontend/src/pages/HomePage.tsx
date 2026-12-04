@@ -104,6 +104,9 @@ export default function HomePage() {
           >
             <div className="hero-stage">
               <HeroLayers />
+              <canvas className="hero-gl hero-gl-sky" aria-hidden="true" />
+              <canvas className="hero-gl hero-gl-land" aria-hidden="true" />
+              <div className="hero-depth-shade" aria-hidden="true" />
               <div className="viewfinder-label">
                 <i className="record-dot"></i>
                 <span>{"THOMAS WILLIAMS"}</span>
@@ -203,8 +206,8 @@ export default function HomePage() {
               </div>
             </div>
           </section>
-          <Ticker />
           <PhotoTunnel />
+          <Ticker />
           <section
             className="photography section"
             id="photography"

@@ -10,6 +10,11 @@ type Particle = {
   toX: number;
   toY: number;
   delay: number;
+  /** Push from the pointer, springing back to zero. */
+  ox: number;
+  oy: number;
+  vx: number;
+  vy: number;
 };
 const LOGO = 360;
 const ease = (value: number) => {
@@ -35,6 +40,27 @@ export default function LogoBurst() {
       width = 0,
       height = 0;
     const image = new Image();
+    const pointer = { x: -999, y: -999 };
+    function locate(event: PointerEvent) {
+      const box = surface!.getBoundingClientRect();
+      pointer.x = event.clientX - box.left;
+      pointer.y = event.clientY - box.top;
+    }
+    const leave = () => {
+      pointer.x = pointer.y = -999;
+    };
+    function burst(event: PointerEvent) {
+      locate(event);
+      for (const point of particles) {
+        const angle = Math.random() * Math.PI * 2,
+          force = 6 + Math.random() * 22;
+        point.vx += Math.cos(angle) * force;
+        point.vy += Math.sin(angle) * force;
+      }
+    }
+    surface.addEventListener("pointermove", locate);
+    surface.addEventListener("pointerdown", burst);
+    surface.addEventListener("pointerleave", leave);
 
     function size() {
       const ratio = Math.min(devicePixelRatio || 1, 2);
@@ -68,6 +94,10 @@ export default function LogoBurst() {
             toX: Math.random() - 0.5,
             toY: Math.random() - 0.5,
             delay: Math.random() * 0.14,
+            ox: 0,
+            oy: 0,
+            vx: 0,
+            vy: 0,
           });
         }
     }
@@ -97,6 +127,18 @@ export default function LogoBurst() {
         y += (homeY - y) * gather;
         x += (width / 2 + point.toX * width * 1.2 - x) * scatter;
         y += (height / 2 + point.toY * height * 1.2 - y) * scatter;
+        const dx = x + point.ox - pointer.x,
+          dy = y + point.oy - pointer.y,
+          distance = Math.hypot(dx, dy) || 1;
+        if (distance < 110) {
+          const push = ((110 - distance) / 110) * 2.6;
+          point.vx += (dx / distance) * push;
+          point.vy += (dy / distance) * push;
+        }
+        point.vx = (point.vx - point.ox * 0.035) * 0.86;
+        point.vy = (point.vy - point.oy * 0.035) * 0.86;
+        x += point.ox += point.vx;
+        y += point.oy += point.vy;
         const shimmer = Math.sin(time * 0.002 + point.delay * 90);
         context!.globalAlpha = (0.3 + gather * 0.7) * (1 - scatter * 0.75);
         context!.fillStyle = point.color;
@@ -127,6 +169,9 @@ export default function LogoBurst() {
       observer.disconnect();
       cancelAnimationFrame(frame);
       removeEventListener("resize", size);
+      surface.removeEventListener("pointermove", locate);
+      surface.removeEventListener("pointerdown", burst);
+      surface.removeEventListener("pointerleave", leave);
     };
   }, [disabled]);
 
@@ -135,9 +180,12 @@ export default function LogoBurst() {
     <section ref={section} className="logo-burst" aria-hidden="true">
       <div className="logo-stage">
         <canvas ref={canvas} />
-        <p>
-          CODE. CAMERAS. CURIOSITY.
-        </p>
+        <p className="logo-hint">MOVE THROUGH IT · CLICK TO BURST</p>
+        <p>CODE. CAMERAS. CURIOSITY.</p>
+        <span className="logo-next">
+          KEEP SCROLLING
+          <i />
+        </span>
       </div>
     </section>
   );

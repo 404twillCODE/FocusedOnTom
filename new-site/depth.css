@@ -1,7 +1,7 @@
 /* Depth layer: 3D hero, photo tunnel, logo particles, focus pulls, pacing. */
 
 /* ---------- hero fly-in ---------- */
-.hero.hero-depth { height: 230svh; }
+.hero.hero-depth { height: 300svh; }
 .hero-depth .hero-stage { position: sticky; top: min(0px, calc(100svh - 720px)); overflow: hidden; }
 
 .hero-depth .hero-depth-photo { transform-origin: 50% 52%; }
@@ -28,12 +28,13 @@ html:not(.motion-off).hero-out-of-view .hero-fog { animation-play-state: paused;
 .hero-depth .hero-intro, .hero-depth .hero-telemetry { opacity: var(--title-fade, 1); }
 
 /* ---------- photo tunnel ---------- */
-.photo-tunnel { position: relative; height: 420svh; margin-top: -30px; --tunnel: 0; }
+/* Overlaps the last screen of the hero, so one scene melts into the next. */
+.photo-tunnel { position: relative; z-index: 5; height: 520svh; margin-top: -100svh; pointer-events: none; --title: 0; }
 .tunnel-stage { position: sticky; top: 0; height: 100svh; overflow: hidden; perspective: 900px; transform-style: preserve-3d; }
-.tunnel-title { position: absolute; inset: 0; display: grid; place-content: center; justify-items: center; margin: 0; text-align: center; pointer-events: none; opacity: calc(1 - var(--tunnel) * 3.5); }
-.tunnel-title span, .tunnel-title em { font: 800 clamp(30px, 5.4vw, 86px) / 0.98 Manrope, Arial, sans-serif; letter-spacing: -0.055em; color: #eeeae2; font-style: normal; }
+.tunnel-title { position: absolute; inset: 0; display: grid; place-content: center; justify-items: center; margin: 0; padding: 0 20px; text-align: center; opacity: var(--title); scale: calc(0.92 + var(--title) * 0.08); }
+.tunnel-title span, .tunnel-title em { font: 800 clamp(40px, 8vw, 132px) / 0.98 Manrope, Arial, sans-serif; letter-spacing: -0.05em; color: #f4f0e8; font-style: normal; text-shadow: 0 4px 40px #000c; }
 .tunnel-title em { color: #a7dce9; }
-.tunnel-title small { margin-top: 22px; font: 10px ui-monospace, Consolas, monospace; letter-spacing: 0.24em; color: #ff946d; }
+.tunnel-title small { margin-top: 30px; font: 13px ui-monospace, Consolas, monospace; letter-spacing: 0.24em; color: #ff946d; }
 .tunnel-card { position: absolute; left: 50%; top: 50%; width: clamp(170px, 30vw, 480px); aspect-ratio: 4 / 5; padding: 7px; border-radius: 18px; border: 1px solid #c4e0ed33; background: #101920cc; box-shadow: 0 30px 70px #000a; visibility: hidden; opacity: 0; }
 .tunnel-card:nth-of-type(3n) { aspect-ratio: 3 / 2; width: clamp(220px, 40vw, 640px); }
 .tunnel-card img { width: 100%; height: 100%; object-fit: cover; border-radius: 12px; display: block; }
@@ -46,18 +47,9 @@ html:not(.motion-off).hero-out-of-view .hero-fog { animation-play-state: paused;
 .logo-stage canvas { width: 100%; height: 100%; display: block; }
 .logo-stage p { position: absolute; left: 0; right: 0; bottom: 14%; margin: 0; text-align: center; font: 11px ui-monospace, Consolas, monospace; letter-spacing: 0.34em; color: #d7e9ef; opacity: var(--logo); }
 
-/* ---------- floating workbench screen ---------- */
-@media (hover: hover) and (pointer: fine) and (min-width: 761px) {
-  html:not(.motion-off) .projects .workbench-screen {
-    transform: perspective(1400px) rotateY(var(--turn-y, -4deg)) rotateX(var(--turn-x, 1.5deg));
-    transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1);
-    box-shadow: 28px 40px 80px #0007, -10px 0 60px #4aa8c418;
-  }
-}
-@media (prefers-reduced-motion: no-preference) {
-  html:not(.motion-off) .projects .workbench-screen { animation: screen-float 7s ease-in-out infinite alternate; }
-}
-@keyframes screen-float { from { translate: 0 -5px; } to { translate: 0 7px; } }
+/* ---------- steady cards: nothing slides out from under the mouse ---------- */
+html:not(.motion-off) .photography .collection-card.scroll-album { translate: none; rotate: none; }
+html:not(.motion-off) .collection-card .collection-image { transform: none; }
 
 /* ---------- camera focus pull ---------- */
 @media (prefers-reduced-motion: no-preference) {
@@ -91,14 +83,13 @@ html:not(.motion-off) .light-trail::after { animation: trail-run 2.2s cubic-bezi
 
 /* ---------- phones: lighter version ---------- */
 @media (max-width: 760px) {
-  .hero.hero-depth { height: 180svh; }
+  .hero.hero-depth { height: 220svh; }
   .hero-depth .hero-stage { top: min(0px, calc(100svh - 620px)); }
   .hero-fog-near { display: none; }
   html:not(.motion-off) .hero-fog-far { animation: none; }
-  .photo-tunnel { height: 360svh; }
+  .photo-tunnel { height: 440svh; }
   .tunnel-card, .tunnel-card:nth-of-type(3n) { width: 48vw; aspect-ratio: 4 / 5; }
   .logo-burst { height: 140svh; }
-  html:not(.motion-off) .projects .workbench-screen { animation: none; }
 }
 
 /* ---------- motion off ---------- */
@@ -110,3 +101,21 @@ html.motion-off .light-trail { height: 40px; }
   .hero-depth .hero-stage { position: relative; top: 0; }
   .hero-fog, .light-trail::after { animation: none !important; }
 }
+
+/* ---------- live hero scene ---------- */
+.hero-gl { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; visibility: hidden; }
+.hero-gl-sky { z-index: 1; }
+.hero-gl-land { z-index: 4; }
+.hero-gl { -webkit-mask-image: linear-gradient(#000 74%, transparent); mask-image: linear-gradient(#000 74%, transparent); }
+.hero-gl-ready .hero-gl { visibility: visible; }
+.hero-depth.hero-gl-ready .hero-stage { background: transparent; }
+.hero-gl-ready :is(.hero-depth-photo, .hero-fog) { display: none; }
+.hero-depth .hero-depth-shade { transform: none; animation: none; opacity: calc(1 - var(--scene, 0)); }
+
+/* ---------- logo: hover, click, and a cue to carry on ---------- */
+.logo-stage canvas { touch-action: pan-y; cursor: pointer; }
+.logo-stage p { pointer-events: none; }
+.logo-stage .logo-hint { bottom: auto; top: 17%; color: #7f9bab; font-size: 10px; }
+.logo-next { position: absolute; left: 50%; bottom: 4%; translate: -50% 0; display: grid; justify-items: center; gap: 8px; font: 10px ui-monospace, Consolas, monospace; letter-spacing: 0.3em; color: #ff946d; pointer-events: none; }
+.logo-next i { width: 1px; height: 38px; background: linear-gradient(transparent, #ff8054); animation: logo-next 1.6s ease-in-out infinite; }
+@keyframes logo-next { 0% { opacity: 0; translate: 0 -8px; } 50% { opacity: 1; } 100% { opacity: 0; translate: 0 8px; } }

@@ -26,14 +26,6 @@ export default function Workbench() {
     if (event.pointerType !== "mouse" || !spotlight.current) return;
     const box = event.currentTarget.getBoundingClientRect();
     spotlight.current.style.transform = `translateX(${event.clientX - box.left}px)`;
-    const x = (event.clientX - box.left) / box.width - 0.5;
-    const y = (event.clientY - box.top) / box.height - 0.5;
-    event.currentTarget.style.setProperty("--turn-y", `${(x * 9).toFixed(2)}deg`);
-    event.currentTarget.style.setProperty("--turn-x", `${(-y * 6).toFixed(2)}deg`);
-  }
-  function restScreen(event: PointerEvent<HTMLElement>) {
-    event.currentTarget.style.removeProperty("--turn-x");
-    event.currentTarget.style.removeProperty("--turn-y");
   }
 
   useEffect(() => {
@@ -71,7 +63,7 @@ export default function Workbench() {
           {
             transform: [
               "perspective(1400px) rotateY(-24deg) translateZ(-140px)",
-              "perspective(1400px) rotateY(-4deg) translateZ(0px)",
+              "perspective(1400px) rotateY(0deg) translateZ(0px)",
             ],
           },
           { duration: 0.65, ease: [0.16, 1, 0.3, 1] },
@@ -147,7 +139,6 @@ export default function Workbench() {
           <section
             ref={screen}
             className="workbench-screen"
-            onPointerLeave={restScreen}
             aria-label="Selected project preview"
             onPointerMove={disabled ? undefined : moveSpotlight}
           >

@@ -35,17 +35,34 @@ export default function PhotoTunnel() {
     const element = section.current;
     if (!element || disabled || !shots.length) return;
     const cards = [...element.querySelectorAll<HTMLElement>(".tunnel-card")];
-    let frame = 0;
-    function draw() {
+    let frame = 0,
+      shown = -1,
+      last = 0;
+    function draw(time: number) {
       frame = 0;
       const box = element!.getBoundingClientRect();
-      if (box.bottom < 0 || box.top > innerHeight) return;
-      const progress = Math.min(
+      if (box.bottom < 0 || box.top > innerHeight) {
+        shown = -1;
+        return;
+      }
+      const target = Math.min(
         1,
         Math.max(0, -box.top / Math.max(1, box.height - innerHeight)),
       );
+      // Glide toward the scroll position so wheel notches do not show.
+      const step = 1 - Math.exp(-Math.min(64, time - last) / 110);
+      last = time;
+      shown = shown < 0 ? target : shown + (target - shown) * step;
+      if (Math.abs(target - shown) < 0.0002) shown = target;
+
+      // The heading arrives alone; photographs start once it has been read.
+      const arrive = Math.min(1, Math.max(0, 1 - box.top / (innerHeight * 0.6)));
+      const leave = Math.min(1, Math.max(0, (shown - 0.13) / 0.08));
+      element!.style.setProperty("--title", (arrive * (1 - leave)).toFixed(3));
+
+      const travel = Math.max(0, (shown - 0.12) / 0.88);
+      const camera = -2700 + travel * (cards.length * SPACING + 2200);
       const narrow = innerWidth <= 760;
-      const camera = progress * (cards.length * SPACING - 500);
       cards.forEach((card, index) => {
         const z = camera - index * SPACING - 150;
         const opacity =
@@ -53,19 +70,19 @@ export default function PhotoTunnel() {
           Math.min(1, Math.max(0, (520 - z) / 320));
         const side = index % 2 ? 1 : -1;
         const x = side * (narrow ? 22 : 25 + (index % 3) * 4);
-        const y = narrow
-          ? side * 17
-          : [-13, 11, -3, 15, -16, 6][index % 6];
+        const y = narrow ? side * 17 : [-13, 11, -3, 15, -16, 6][index % 6];
         card.style.transform = `translate(-50%, -50%) translate3d(${x}vw, ${y}vh, ${z}px) rotateY(${-side * 14}deg)`;
         card.style.opacity = opacity.toFixed(3);
         card.style.visibility = opacity > 0.02 ? "visible" : "hidden";
+        // Only cards large enough to aim at take clicks.
+        card.style.pointerEvents = opacity > 0.6 ? "auto" : "none";
       });
-      element!.style.setProperty("--tunnel", progress.toFixed(4));
+      if (shown !== target) request();
     }
     const request = () => {
       frame ||= requestAnimationFrame(draw);
     };
-    draw();
+    request();
     addEventListener("scroll", request, { passive: true });
     addEventListener("resize", request);
     return () => {
@@ -87,7 +104,7 @@ export default function PhotoTunnel() {
         <p className="tunnel-title" aria-hidden="true">
           <span>THROUGH THE</span>
           <em>VIEWFINDER.</em>
-          <small>KEEP SCROLLING ↓</small>
+          <small>SCROLL TO FLY THROUGH ↓</small>
         </p>
         {shots.map(({ collection, photo }) => (
           <a

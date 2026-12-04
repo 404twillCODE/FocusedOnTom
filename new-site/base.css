@@ -100,22 +100,6 @@ html[data-chapter="contact"] {
 body, body a, body button {
   cursor: var(--page-cursor, var(--cursor-image) var(--cursor-x) var(--cursor-y), var(--cursor-fallback));
 }
-html:not(.overlay-open) body.theme-pointer-active {
-  --page-cursor: none;
-}
-.theme-pointer {
-  position: fixed;
-  z-index: 10000;
-  inset: 0 auto auto 0;
-  width: 32px;
-  height: 32px;
-  translate: calc(var(--cursor-x) * -1px) calc(var(--cursor-y) * -1px);
-  background: var(--cursor-image) no-repeat center / contain;
-  pointer-events: none;
-}
-html.overlay-open .theme-pointer {
-  display: none;
-}
 body input,body textarea{cursor:text}.viewer-photo{cursor:zoom-in}.viewer-photo.zoomed{cursor:zoom-out}
 .pointer-orbit{display:none!important}
 .personal-channel{position:relative;z-index:2;padding:10px 0 80px}
