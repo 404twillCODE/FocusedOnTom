@@ -194,58 +194,15 @@ html:not(.motion-off) .upstate-ping { animation: map-ping 2.8s ease-out infinite
   .upstate-place:nth-of-type(2) text, .upstate-place:nth-of-type(4) text { display: none; }
 }
 
-/* ---------- finale: wordmark and grid that run into the footer ---------- */
-.finale { position: relative; overflow: clip; isolation: isolate; }
-.horizon { position: relative; height: clamp(300px, 62svh, 620px); display: grid; place-items: center; }
-.horizon-sun { position: absolute; left: 50%; top: 56%; width: min(80vw, 900px); aspect-ratio: 2 / 1; translate: -50% -50%; background: radial-gradient(closest-side, #ff805466, #a7dce926 55%, transparent); }
-.horizon p { position: relative; display: flex; gap: 0.26em; margin: 0; perspective: 700px; font: 800 clamp(30px, 9.4vw, 168px) / 1 Manrope, Arial, sans-serif; letter-spacing: -0.04em; }
-.horizon-word { display: flex; }
-.horizon b, .horizon i { display: inline-block; font-style: normal; }
-.horizon i { color: #f4f0e8; text-shadow: 0 1px 0 #a7dce9, 0 3px 0 #6fa9ba, 0 5px 0 #4d7c8c, 0 7px 0 #ff8054, 0 9px 0 #b3532f, 0 22px 30px #000c; -webkit-box-reflect: below 0.02em linear-gradient(transparent 55%, #0004); }
-html:not(.motion-off) .horizon i { animation: letter-wave 3.4s ease-in-out calc(var(--i) * 0.13s) infinite; }
-@keyframes letter-wave { 0%, 55%, 100% { transform: none; color: #f4f0e8; } 70% { transform: translateY(-0.16em) rotateY(24deg) scale(1.08); color: #a7dce9; } 82% { color: #ff8054; } }
-.horizon-floor { position: absolute; z-index: -1; left: -60%; right: -60%; bottom: 0; height: calc(clamp(300px, 62svh, 620px) * 1.15); transform-origin: 50% 100%; transform: perspective(900px) rotateX(48deg); background: repeating-linear-gradient(90deg, #a7dce955 0 1.5px, transparent 1.5px 90px), repeating-linear-gradient(#ff805470 0 1.5px, transparent 1.5px 90px); -webkit-mask-image: linear-gradient(transparent, #000 30%, #000 75%, #0006); mask-image: linear-gradient(transparent, #000 30%, #000 75%, #0006); }
-html:not(.motion-off) .horizon-floor { animation: floor-run 2.4s linear infinite; }
-@keyframes floor-run { to { background-position: 0 0, 0 90px; } }
+/* ---------- finale: stars that gather into the name ---------- */
 .finale .home-footer { position: relative; border-top: 0; background: transparent; }
-@supports (animation-timeline: view()) {
-  @media (prefers-reduced-motion: no-preference) {
-  }
-}
-@keyframes letter-stand { from { transform: translate3d(0, 120px, -300px) rotateX(-100deg) rotateY(50deg); opacity: 0; } to { transform: none; opacity: 1; } }
-@media (prefers-reduced-motion: reduce) { .horizon-floor, .horizon i, .upstate-ping { animation: none !important; } }
-
-/* ---------- finale, level two: sunset, ridges, light beams, fireworks ---------- */
-.horizon { height: clamp(420px, 88svh, 860px); cursor: pointer; }
-.finale-sky { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 0; }
-.horizon p { z-index: 2; }
-.horizon-sun { top: 52%; width: min(52vw, 560px); aspect-ratio: 1; border-radius: 50%; background: linear-gradient(#ffd2a8, #ff8054 50%, #a7448c); -webkit-mask-image: repeating-linear-gradient(#000 0 22px, transparent 22px 28px); mask-image: repeating-linear-gradient(#000 0 22px, transparent 22px 28px); opacity: 0.62; }
-.horizon-beams { position: absolute; left: 50%; top: 52%; width: 170vmax; height: 170vmax; translate: -50% -50%; pointer-events: none; background: repeating-conic-gradient(from 0deg, #a7dce917 0 5deg, transparent 5deg 20deg); -webkit-mask-image: radial-gradient(closest-side, #000, transparent 62%); mask-image: radial-gradient(closest-side, #000, transparent 62%); }
-html:not(.motion-off) .horizon-beams { animation: beams-turn 40s linear infinite; }
-.horizon-ridge { position: absolute; left: 0; bottom: 0; width: 100%; height: 36%; z-index: 1; -webkit-mask-image: linear-gradient(#000 55%, transparent); mask-image: linear-gradient(#000 55%, transparent); }
-.horizon-ridge path { fill: #0b151c; stroke: #a7dce9; stroke-width: 1.6; vector-effect: non-scaling-stroke; }
-.horizon-ridge path + path { fill: #080d12; stroke: #ff8054; }
-.horizon b { transition: translate 0.35s cubic-bezier(0.2, 1.8, 0.4, 1), scale 0.35s cubic-bezier(0.2, 1.8, 0.4, 1); }
-html:not(.motion-off) .horizon b:hover { translate: 0 -0.3em; scale: 1.22; }
-html:not(.motion-off) .horizon i { animation: letter-wild 3.2s ease-in-out calc(var(--i) * 0.12s) infinite; }
-@keyframes beams-turn { to { rotate: 1turn; } }
-@keyframes letter-wild { 0%, 58%, 100% { transform: none; color: #f4f0e8; } 66% { transform: translateY(-0.3em) rotateY(0deg) scale(1.18); color: #a7dce9; } 74% { transform: translateY(-0.18em) rotateY(360deg) scale(1.1); color: #ff8054; } 74.1% { transform: translateY(-0.18em) rotateY(0deg) scale(1.1); } 84% { transform: translateY(0.04em) scale(0.98); color: #ff8054; } }
-@supports (animation-timeline: view()) {
-  @media (prefers-reduced-motion: no-preference) {
-  }
-}
-@keyframes sun-rise { from { transform: translateY(55%) scale(0.6); } to { transform: none; } }
-@media (prefers-reduced-motion: reduce) { .horizon-beams { animation: none !important; } }
-
-/* ---------- finale, level three: a pinned show played by scrolling ---------- */
-.horizon { --boom: 1; --warp: 1; height: auto; display: block; }
-.horizon-stage { position: relative; width: 100%; height: clamp(460px, 90svh, 900px); display: grid; place-items: center; overflow: hidden; }
-.finale-sky { z-index: 3; pointer-events: none; }
-.horizon p { opacity: var(--boom); scale: calc(1 + (1 - var(--boom)) * 2.4); margin-top: -4%; }
-.horizon-sun { opacity: calc(var(--boom) * 0.62); scale: calc(0.35 + var(--boom) * 0.65); }
-.horizon-beams { opacity: var(--warp); scale: calc(0.5 + var(--boom) * 0.5); }
-.horizon-ridge { translate: 0 calc((1 - var(--boom)) * 100%); }
+.horizon { position: relative; }
+.horizon-stage { position: relative; display: grid; place-items: center; width: 100%; height: 50svh; cursor: pointer; }
+.horizon p { margin: 0; padding: 0 20px; text-align: center; font: 800 clamp(36px, 9vw, 150px) / 1 Manrope, Arial, sans-serif; letter-spacing: -0.05em; color: #f4f0e8; }
+.finale-sky { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; -webkit-mask-image: linear-gradient(transparent, #000 24%, #000 76%, transparent); mask-image: linear-gradient(transparent, #000 24%, #000 76%, transparent); }
 @media (prefers-reduced-motion: no-preference) {
-  html:not(.motion-off) .horizon { height: 340svh; }
+  html:not(.motion-off) .horizon { height: 280svh; }
   html:not(.motion-off) .horizon-stage { position: sticky; top: 0; height: 100svh; }
+  html:not(.motion-off) .horizon p { visibility: hidden; }
 }
+@media (prefers-reduced-motion: reduce) { .upstate-ping { animation: none !important; } }

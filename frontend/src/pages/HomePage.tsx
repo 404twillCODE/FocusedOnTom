@@ -1,5 +1,5 @@
 import { TE_VISUALS_ORIGIN, TE_VISUALS_TOM_PORTFOLIO } from "../../../shared/te-visuals.js";
-import { useState, type CSSProperties } from "react";
+import { useState } from "react";
 import { farRidge, nearRidge } from "../lib/heroRidge";
 import PhotoTunnel from "../components/PhotoTunnel";
 import FinaleSky from "../components/FinaleSky";
@@ -473,27 +473,10 @@ export default function HomePage() {
         <div className="finale">
         <div className="horizon" aria-hidden="true">
           <div className="horizon-stage">
-          <div className="horizon-sun" />
-          <div className="horizon-beams" />
-          <svg className="horizon-ridge" viewBox="0 520 1920 220" preserveAspectRatio="none">
-            <path d={farRidge} />
-            <path d={nearRidge} />
-          </svg>
-          <FinaleSky />
-          <p>
-            {["FOCUSED", "ON", "TOM."].map((word, w) => (
-              <span className="horizon-word" key={word}>
-                {[...word].map((letter, i) => (
-                  <b key={i} style={{ "--i": [0, 7, 9][w] + i } as CSSProperties}>
-                    <i>{letter}</i>
-                  </b>
-                ))}
-              </span>
-            ))}
-          </p>
-                  </div>
+            <p>FOCUSED ON TOM.</p>
+            <FinaleSky />
+          </div>
         </div>
-        <div className="horizon-floor" aria-hidden="true" />
         <footer className="wrap footer home-footer">
           <a className="brand" href="#home">
             <span className="brand-mark" aria-hidden="true">
