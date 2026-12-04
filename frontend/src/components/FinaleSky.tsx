@@ -41,18 +41,20 @@ function wordPoints(count: number, stacked: boolean) {
   });
 }
 
-/** A soft glowing dot, drawn once per colour and stamped for every particle. */
+/** A crisp dot with only a faint halo, drawn once per colour and stamped. */
 function glow(color: string) {
   const sprite = document.createElement("canvas");
-  sprite.width = sprite.height = 32;
+  sprite.width = sprite.height = 64;
   const draw = sprite.getContext("2d")!;
-  const light = draw.createRadialGradient(16, 16, 0, 16, 16, 16);
-  light.addColorStop(0, color);
-  light.addColorStop(0.2, color);
-  light.addColorStop(0.4, color + "44");
-  light.addColorStop(1, color + "00");
-  draw.fillStyle = light;
-  draw.fillRect(0, 0, 32, 32);
+  const halo = draw.createRadialGradient(32, 32, 0, 32, 32, 32);
+  halo.addColorStop(0, color + "30");
+  halo.addColorStop(1, color + "00");
+  draw.fillStyle = halo;
+  draw.fillRect(0, 0, 64, 64);
+  draw.fillStyle = color;
+  draw.beginPath();
+  draw.arc(32, 32, 18, 0, Math.PI * 2);
+  draw.fill();
   return sprite;
 }
 
@@ -78,14 +80,14 @@ export default function FinaleSky() {
     const pointer = { x: -999, y: -999 };
 
     function size() {
-      const ratio = Math.min(devicePixelRatio || 1, 1.5);
+      const ratio = Math.min(devicePixelRatio || 1, 2);
       width = surface!.clientWidth;
       height = surface!.clientHeight;
       surface!.width = width * ratio;
       surface!.height = height * ratio;
       context!.setTransform(ratio, 0, 0, ratio, 0, 0);
       const narrow = innerWidth <= 760;
-      motes = wordPoints(narrow ? 1100 : 2800, narrow).map(([hx, hy]) => ({
+      motes = wordPoints(narrow ? 1300 : 3400, narrow).map(([hx, hy]) => ({
         hx, hy,
         angle: Math.random() * Math.PI * 2,
         radius: 0.08 + Math.pow(Math.random(), 0.6),
@@ -133,7 +135,7 @@ export default function FinaleSky() {
           z3 = x3 * sin + (mote.depth - 0.5) * 220 * (1 - form),
           lens = 900 / (900 + z3);
         const hx = cx + x3 * cos * lens,
-          hy = cy + mote.hy * mark * lens + Math.sin(seconds * 2 + mote.hx * 14) * 1.5;
+          hy = cy + mote.hy * mark * lens + Math.sin(seconds * 2 + mote.hx * 14) * 0.6;
 
         let x = wx + (hx - wx) * form,
           y = wy + (hy - wy) * form;
@@ -153,8 +155,8 @@ export default function FinaleSky() {
         // a slow band of light crossing the finished name
         const shine = form * Math.max(0, 1 - Math.abs(mote.hx - (((seconds * 0.22) % 1.8) - 0.9)) * 9);
         // a few bright stars among many small ones, so it never reads as solid paint
-        const size = mote.delay > 0.145 ? 1.9 : 0.7 + mote.delay * 3;
-        const dot = (2.6 + form * 1.4 * lens + (1 - form) * mote.depth * 3.4) * (form * size + 1 - form) * (1 + shine * 0.9);
+        const size = mote.delay > 0.15 ? 1.4 : 0.75 + mote.delay * 2;
+        const dot = (2 + form * 0.8 * lens + (1 - form) * mote.depth * 2.2) * (form * size + 1 - form) * (1 + shine * 0.5);
         context!.globalAlpha = arrive * twinkle * Math.min(1, 0.2 + 0.8 * Math.max(form, mote.depth) + shine);
         context!.drawImage(sprites.get(mote.color)!, x - dot, y - dot, dot * 2, dot * 2);
       }
