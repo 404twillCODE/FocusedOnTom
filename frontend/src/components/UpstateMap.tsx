@@ -1,32 +1,46 @@
-/** A tilted map of New York. Collection pins can be added to PLACES later. */
-const point = (lon: number, lat: number) =>
-  `${Math.round((lon + 80) * 100)},${Math.round((45.2 - lat) * 137)}`;
+/** New York as a raised slab with upright pins. Collection pins can be added to
+ * PLACES later. The tilt is built into the projection, so labels stay sharp. */
+const project = (lon: number, lat: number): [number, number] => [
+  Math.round((lon + 80) * 100),
+  Math.round((45.2 - lat) * 137 * 0.66),
+];
 const shape = (coordinates: [number, number][]) =>
-  "M" + coordinates.map(([lon, lat]) => point(lon, lat)).join(" L") + " Z";
+  "M" + coordinates.map(([lon, lat]) => project(lon, lat).join(",")).join(" L") + " Z";
 
 const STATE = shape([
-  [-79.76, 42], [-79.76, 42.27], [-79.06, 42.69], [-78.91, 42.89],
-  [-79.02, 43.27], [-78.46, 43.37], [-77.76, 43.34], [-77, 43.27],
-  [-76.5, 43.46], [-76.23, 43.53], [-76.19, 43.96], [-76.36, 44.1],
-  [-75.8, 44.5], [-75.3, 44.84], [-74.73, 45], [-73.34, 45.01],
-  [-73.39, 44.6], [-73.3, 44.2], [-73.44, 43.7], [-73.25, 43.57],
-  [-73.28, 42.75], [-73.5, 42.05], [-73.55, 41.2], [-73.73, 41.1],
-  [-73.65, 41], [-73.9, 40.85], [-74, 40.7], [-73.9, 41],
-  [-74.7, 41.36], [-75.07, 41.6], [-75.36, 42],
+  [-79.76, 42], [-79.76, 42.27], [-79.45, 42.45], [-79.06, 42.69],
+  [-78.86, 42.84], [-78.91, 42.95], [-79.07, 43.08], [-79.05, 43.26],
+  [-78.46, 43.37], [-77.99, 43.37], [-77.6, 43.25], [-76.95, 43.27],
+  [-76.7, 43.34], [-76.5, 43.47], [-76.23, 43.53], [-76.2, 43.68],
+  [-76.1, 43.87], [-76.3, 43.97], [-76.36, 44.1], [-75.97, 44.35],
+  [-75.5, 44.7], [-75.3, 44.84], [-74.73, 44.99], [-73.34, 45.01],
+  [-73.37, 44.75], [-73.39, 44.6], [-73.3, 44.45], [-73.32, 44.2],
+  [-73.44, 44.04], [-73.39, 43.75], [-73.25, 43.57], [-73.28, 43.2],
+  [-73.29, 42.75], [-73.5, 42.08], [-73.49, 41.65], [-73.55, 41.29],
+  [-73.48, 41.21], [-73.73, 41.1], [-73.66, 41], [-73.78, 40.87],
+  [-73.7, 40.9], [-73.4, 40.94], [-73.05, 40.96], [-72.6, 40.98],
+  [-72.3, 41.14], [-72.35, 41.03], [-71.86, 41.07], [-72.4, 40.86],
+  [-72.9, 40.73], [-73.45, 40.62], [-73.94, 40.55], [-74.03, 40.65],
+  [-73.97, 40.78], [-73.9, 41], [-74.2, 41.14], [-74.7, 41.36],
+  [-74.98, 41.5], [-75.07, 41.65], [-75.36, 42],
 ]);
-const ISLAND = shape([
-  [-73.9, 40.78], [-73.6, 40.92], [-72.6, 40.99], [-71.9, 41.07],
-  [-72.9, 40.7], [-73.95, 40.57],
-]);
-const PLACES: [string, number, number][] = [
-  ["BUFFALO", -78.88, 42.89],
-  ["ROCHESTER", -77.61, 43.16],
-  ["SYRACUSE", -76.15, 43.05],
-  ["ROME", -75.46, 43.21],
-  ["LAKE PLACID", -73.98, 44.28],
-  ["BINGHAMTON", -75.91, 42.1],
-  ["ALBANY", -73.76, 42.65],
+const FINGER_LAKES: [number, number, number, number][] = [
+  [-76.72, 42.9, -76.55, 42.5],
+  [-76.95, 42.85, -76.9, 42.4],
+  [-77.12, 42.85, -77.17, 42.55],
+  [-76.42, 42.95, -76.32, 42.75],
 ];
+// name, longitude, latitude, pin height, label side
+const PLACES: [string, number, number, number, "left" | "right"][] = [
+  ["BUFFALO", -78.88, 42.89, 54, "left"],
+  ["ROCHESTER", -77.61, 43.16, 62, "left"],
+  ["SYRACUSE", -76.15, 43.05, 84, "left"],
+  ["ROME", -75.46, 43.21, 60, "right"],
+  ["LAKE PLACID", -73.98, 44.28, 46, "left"],
+  ["BINGHAMTON", -75.91, 42.1, 34, "left"],
+  ["ALBANY", -73.76, 42.65, 56, "right"],
+];
+const DEPTH = 34;
 
 export default function UpstateMap() {
   return (
@@ -37,19 +51,61 @@ export default function UpstateMap() {
       <p>Where the back roads are.</p>
       <div className="upstate-stage">
         <svg
-          viewBox="-20 0 860 660"
+          viewBox="-70 -50 930 540"
           role="img"
           aria-label="Map of New York State showing Buffalo, Rochester, Syracuse, Rome, Lake Placid, Binghamton and Albany"
         >
-          <path className="upstate-shadow" d={`${STATE} ${ISLAND}`} />
-          <path className="upstate-land" d={`${STATE} ${ISLAND}`} />
-          {PLACES.map(([name, lon, lat], index) => {
-            const [x, y] = point(lon, lat).split(",").map(Number);
+          <defs>
+            <linearGradient id="upstate-top" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0" stopColor="#2b5161" />
+              <stop offset="1" stopColor="#10202b" />
+            </linearGradient>
+            <pattern id="upstate-grid" width="34" height="23" patternUnits="userSpaceOnUse">
+              <path d="M34 0H0V23" fill="none" stroke="#a7dce9" strokeOpacity="0.12" />
+            </pattern>
+            <clipPath id="upstate-clip">
+              <path d={STATE} />
+            </clipPath>
+          </defs>
+          <g className="upstate-slab">
+            {Array.from({ length: DEPTH / 2 }, (_, index) => (
+              <path
+                key={index}
+                d={STATE}
+                transform={`translate(0 ${DEPTH - index * 2})`}
+                fill={index === 0 ? "#ff8054" : "#0a151c"}
+              />
+            ))}
+            <path className="upstate-land" d={STATE} fill="url(#upstate-top)" />
+            <g clipPath="url(#upstate-clip)">
+              <rect x="0" y="0" width="860" height="460" fill="url(#upstate-grid)" />
+              {FINGER_LAKES.map(([a, b, c, d]) => (
+                <path
+                  key={a}
+                  className="upstate-lake"
+                  d={`M${project(a, b).join(",")} L${project(c, d).join(",")}`}
+                />
+              ))}
+            </g>
+          </g>
+          <text className="upstate-water" {...{ x: 150, y: 70 }}>LAKE ONTARIO</text>
+          <text className="upstate-water" {...{ x: -62, y: 205 }}>LAKE ERIE</text>
+          {PLACES.map(([name, lon, lat, height, side], index) => {
+            const [x, y] = project(lon, lat);
             return (
               <g key={name} transform={`translate(${x} ${y})`}>
-                <circle className="upstate-ping" r="7" style={{ animationDelay: `${index * 0.4}s` }} />
-                <circle className="upstate-dot" r="5" />
-                <text y={name === "ROME" ? -14 : 24}>{name}</text>
+                <ellipse className="upstate-ping" rx="9" ry="6" style={{ animationDelay: `${index * 0.4}s` }} />
+                <g className="upstate-pin" style={{ animationDelay: `${index * -0.5}s` }}>
+                  <path d={`M0 0V${-height}`} />
+                  <circle cy={-height} r="6" />
+                  <text
+                    x={side === "left" ? -12 : 12}
+                    y={-height + 5}
+                    textAnchor={side === "left" ? "end" : "start"}
+                  >
+                    {name}
+                  </text>
+                </g>
               </g>
             );
           })}

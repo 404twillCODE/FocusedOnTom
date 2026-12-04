@@ -1,8 +1,7 @@
 import { TE_VISUALS_ORIGIN, TE_VISUALS_TOM_PORTFOLIO } from "../../../shared/te-visuals.js";
-import { useState } from "react";
+import { useState, type CSSProperties } from "react";
 import { farRidge, nearRidge } from "../lib/heroRidge";
 import PhotoTunnel from "../components/PhotoTunnel";
-import FilmStrip from "../components/FilmStrip";
 import UpstateMap from "../components/UpstateMap";
 import LogoBurst from "../components/LogoBurst";
 import SiteHeader from "../components/SiteHeader";
@@ -299,7 +298,6 @@ export default function HomePage() {
             </div>
           </section>
           <LogoBurst />
-          <FilmStrip />
           <section
             className="about section wrap"
             id="about"
@@ -318,6 +316,7 @@ export default function HomePage() {
                   alt="Tom standing beside his Chrysler 300 under a colorful evening sky"
                   loading="lazy"
                 />
+                <span className="portrait-sheen" aria-hidden="true" />
                 <span className="portrait-label" data-reveal>
                   {"THOMAS WILLIAMS "}
                   <span>{"THAT’S ME ↗"}</span>
@@ -470,10 +469,22 @@ export default function HomePage() {
             </div>
           </section>
         </main>
+        <div className="finale">
         <div className="horizon" aria-hidden="true">
-          <div className="horizon-floor" />
-          <p>FOCUSED ON TOM.</p>
+          <div className="horizon-sun" />
+          <p>
+            {["FOCUSED", "ON", "TOM."].map((word, w) => (
+              <span className="horizon-word" key={word}>
+                {[...word].map((letter, i) => (
+                  <b key={i} style={{ "--i": [0, 7, 9][w] + i } as CSSProperties}>
+                    <i>{letter}</i>
+                  </b>
+                ))}
+              </span>
+            ))}
+          </p>
         </div>
+        <div className="horizon-floor" aria-hidden="true" />
         <footer className="wrap footer home-footer">
           <a className="brand" href="#home">
             <span className="brand-mark" aria-hidden="true">
@@ -497,6 +508,7 @@ export default function HomePage() {
           </a>
           <MotionToggle id="motion-toggle" />
         </footer>
+        </div>
         <Gallery />
       </>
     </PortfolioProvider>
