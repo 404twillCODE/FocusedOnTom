@@ -155,17 +155,11 @@ html:not(.motion-off) #contact-card.contact-letter { transform: perspective(900p
     html:not(.motion-off) .about .portrait > img { animation: portrait-fly linear both; animation-timeline: --about; animation-range: entry 0% cover 48%; }
     html:not(.motion-off) .about .portrait::before { animation: frame-split linear both; animation-timeline: --about; animation-range: entry 10% cover 55%; }
     html:not(.motion-off) .portrait-sheen { animation: sheen-pass linear both; animation-timeline: --about; animation-range: cover 28% cover 60%; }
-    html:not(.motion-off) .about .portrait-sticker { animation: sticker-slam linear both; animation-timeline: --about; animation-range: entry 55% cover 46%; }
   }
 }
-@keyframes portrait-fly {
-  0% { transform: perspective(1000px) translate3d(-45%, 12%, -420px) rotateY(78deg) rotateZ(-14deg); filter: brightness(0.25) saturate(0); }
-  60% { transform: perspective(1000px) translate3d(3%, -2%, 60px) rotateY(-14deg) rotateZ(3deg); filter: brightness(1.15) saturate(1.2); }
-  100% { transform: perspective(1000px) translate3d(0, 0, 0) rotateY(0deg) rotateZ(0deg); filter: none; }
-}
-@keyframes frame-split { from { transform: translate(90px, -70px) rotate(14deg) scale(1.12); opacity: 0; } to { transform: translate(-14px, -14px) rotate(0deg) scale(1); opacity: 0.7; } }
+@keyframes portrait-fly { from { transform: perspective(1100px) rotateY(-22deg) scale(0.95); filter: brightness(0.7); } to { transform: perspective(1100px) rotateY(0deg) scale(1); filter: none; } }
+@keyframes frame-split { from { transform: translate(14px, -14px); opacity: 0; } to { transform: translate(-14px, -14px); opacity: 0.55; } }
 @keyframes sheen-pass { 0% { opacity: 1; background-position: 150% 0; } 100% { opacity: 1; background-position: -50% 0; } }
-@keyframes sticker-slam { from { scale: 3.2; rotate: 40deg; opacity: 0; } to { scale: 1; rotate: 0deg; opacity: 1; } }
 
 /* ---------- upstate map: raised slab, upright pins ---------- */
 .upstate { text-align: center; padding-block: 50px 40px; }
@@ -219,3 +213,48 @@ html:not(.motion-off) .horizon-floor { animation: floor-run 2.4s linear infinite
 }
 @keyframes letter-stand { from { transform: translate3d(0, 120px, -300px) rotateX(-100deg) rotateY(50deg); opacity: 0; } to { transform: none; opacity: 1; } }
 @media (prefers-reduced-motion: reduce) { .horizon-floor, .horizon i, .upstate-ping, .upstate-pin { animation: none !important; } }
+
+/* ---------- map, level two: traced coastline, driving lights, peaks, beacons ---------- */
+.upstate-trace { fill: none; stroke: #ff8054; stroke-width: 3.5; stroke-linejoin: round; stroke-dasharray: 1; filter: drop-shadow(0 0 8px #ff8054); }
+.upstate-road { fill: none; stroke: #a7dce955; stroke-width: 2.5; stroke-dasharray: 2 7; stroke-linecap: round; }
+.upstate-drive { fill: none; stroke: #ffd2b8; stroke-width: 4.5; stroke-linecap: round; stroke-dasharray: 0.07 0.93; opacity: 0; filter: drop-shadow(0 0 7px #ff8054); }
+.upstate-beam { opacity: 0.5; mix-blend-mode: screen; }
+.upstate-peak { filter: drop-shadow(0 5px 3px #0009); }
+html:not(.motion-off) .upstate-drive { opacity: 1; animation: map-drive 4.2s linear infinite; }
+html:not(.motion-off) .upstate-beam { animation: map-beam 2.6s ease-in-out infinite alternate; }
+@keyframes map-drive { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+@keyframes map-beam { from { opacity: 0.15; } to { opacity: 0.85; } }
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    html:not(.motion-off) .upstate-stage { view-timeline: --map block; }
+    html:not(.motion-off) .upstate-trace { animation: map-trace linear both; animation-timeline: --map; animation-range: entry 15% cover 55%; }
+    html:not(.motion-off) .upstate-stage svg { animation: map-rise linear both; animation-timeline: --map; animation-range: entry 0% cover 48%; }
+    html:not(.motion-off) .upstate-peak path { animation: peak-grow linear both; animation-timeline: --map; animation-range: entry 60% cover 50%; transform-origin: 0 0; }
+  }
+}
+@keyframes map-trace { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+@keyframes peak-grow { from { transform: scaleY(0); } to { transform: scaleY(1); } }
+@keyframes map-rise { from { transform: perspective(900px) rotateX(62deg) rotateZ(-11deg) scale(0.7); opacity: 0.1; } to { transform: none; opacity: 1; } }
+
+/* ---------- finale, level two: sunset, ridges, light beams, fireworks ---------- */
+.horizon { height: clamp(420px, 88svh, 860px); cursor: pointer; }
+.finale-sky { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 0; }
+.horizon p { z-index: 2; }
+.horizon-sun { top: 52%; width: min(52vw, 560px); aspect-ratio: 1; border-radius: 50%; background: linear-gradient(#ffd2a8, #ff8054 50%, #a7448c); -webkit-mask-image: repeating-linear-gradient(#000 0 22px, transparent 22px 28px); mask-image: repeating-linear-gradient(#000 0 22px, transparent 22px 28px); opacity: 0.62; }
+.horizon-beams { position: absolute; left: 50%; top: 52%; width: 170vmax; height: 170vmax; translate: -50% -50%; pointer-events: none; background: repeating-conic-gradient(from 0deg, #a7dce917 0 5deg, transparent 5deg 20deg); -webkit-mask-image: radial-gradient(closest-side, #000, transparent 62%); mask-image: radial-gradient(closest-side, #000, transparent 62%); }
+html:not(.motion-off) .horizon-beams { animation: beams-turn 40s linear infinite; }
+.horizon-ridge { position: absolute; left: 0; bottom: 0; width: 100%; height: 36%; z-index: 1; -webkit-mask-image: linear-gradient(#000 55%, transparent); mask-image: linear-gradient(#000 55%, transparent); }
+.horizon-ridge path { fill: #0b151c; stroke: #a7dce9; stroke-width: 1.6; vector-effect: non-scaling-stroke; }
+.horizon-ridge path + path { fill: #080d12; stroke: #ff8054; }
+.horizon b { transition: translate 0.35s cubic-bezier(0.2, 1.8, 0.4, 1), scale 0.35s cubic-bezier(0.2, 1.8, 0.4, 1); }
+html:not(.motion-off) .horizon b:hover { translate: 0 -0.3em; scale: 1.22; }
+html:not(.motion-off) .horizon i { animation: letter-wild 3.2s ease-in-out calc(var(--i) * 0.12s) infinite; }
+@keyframes beams-turn { to { rotate: 1turn; } }
+@keyframes letter-wild { 0%, 58%, 100% { transform: none; color: #f4f0e8; } 66% { transform: translateY(-0.3em) rotateY(0deg) scale(1.18); color: #a7dce9; } 74% { transform: translateY(-0.18em) rotateY(360deg) scale(1.1); color: #ff8054; } 74.1% { transform: translateY(-0.18em) rotateY(0deg) scale(1.1); } 84% { transform: translateY(0.04em) scale(0.98); color: #ff8054; } }
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    html:not(.motion-off) .horizon-sun { animation: sun-rise linear both; animation-timeline: --finale; animation-range: entry 0% entry 100%; }
+  }
+}
+@keyframes sun-rise { from { transform: translateY(55%) scale(0.6); } to { transform: none; } }
+@media (prefers-reduced-motion: reduce) { .horizon-beams, .upstate-drive, .upstate-beam { animation: none !important; } .upstate-drive { opacity: 0; } }

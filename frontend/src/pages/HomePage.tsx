@@ -2,6 +2,7 @@ import { TE_VISUALS_ORIGIN, TE_VISUALS_TOM_PORTFOLIO } from "../../../shared/te-
 import { useState, type CSSProperties } from "react";
 import { farRidge, nearRidge } from "../lib/heroRidge";
 import PhotoTunnel from "../components/PhotoTunnel";
+import FinaleSky from "../components/FinaleSky";
 import UpstateMap from "../components/UpstateMap";
 import LogoBurst from "../components/LogoBurst";
 import SiteHeader from "../components/SiteHeader";
@@ -472,6 +473,12 @@ export default function HomePage() {
         <div className="finale">
         <div className="horizon" aria-hidden="true">
           <div className="horizon-sun" />
+          <div className="horizon-beams" />
+          <svg className="horizon-ridge" viewBox="0 520 1920 220" preserveAspectRatio="none">
+            <path d={farRidge} />
+            <path d={nearRidge} />
+          </svg>
+          <FinaleSky />
           <p>
             {["FOCUSED", "ON", "TOM."].map((word, w) => (
               <span className="horizon-word" key={word}>

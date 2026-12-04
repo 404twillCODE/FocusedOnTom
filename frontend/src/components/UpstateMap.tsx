@@ -41,6 +41,18 @@ const PLACES: [string, number, number, number, "left" | "right"][] = [
   ["ALBANY", -73.76, 42.65, 56, "right"],
 ];
 const DEPTH = 34;
+const road = (...stops: [number, number][]) =>
+  "M" + stops.map(([lon, lat]) => project(lon, lat).join(",")).join(" L");
+// Decorative routes between the towns, not a road map.
+const ROADS = [
+  road([-78.88, 42.89], [-77.61, 43.16], [-76.15, 43.05], [-75.46, 43.21], [-74.5, 42.9], [-73.76, 42.65]),
+  road([-73.76, 42.65], [-73.7, 43.4], [-73.98, 44.28]),
+  road([-76.15, 43.05], [-75.91, 42.1], [-74.6, 41.65], [-73.97, 40.78]),
+];
+const PEAKS: [number, number, number][] = [
+  [-74.35, 44.05, 34], [-74.05, 44.12, 48], [-73.8, 43.98, 30],
+  [-74.55, 43.75, 24], [-74.4, 42.1, 28], [-74.15, 42.05, 20],
+];
 
 export default function UpstateMap() {
   return (
@@ -60,6 +72,10 @@ export default function UpstateMap() {
               <stop offset="0" stopColor="#2b5161" />
               <stop offset="1" stopColor="#10202b" />
             </linearGradient>
+            <linearGradient id="upstate-light" x1="0" y1="1" x2="0" y2="0">
+              <stop offset="0" stopColor="#ff8054" stopOpacity="0.6" />
+              <stop offset="1" stopColor="#ff8054" stopOpacity="0" />
+            </linearGradient>
             <pattern id="upstate-grid" width="34" height="23" patternUnits="userSpaceOnUse">
               <path d="M34 0H0V23" fill="none" stroke="#a7dce9" strokeOpacity="0.12" />
             </pattern>
@@ -77,6 +93,7 @@ export default function UpstateMap() {
               />
             ))}
             <path className="upstate-land" d={STATE} fill="url(#upstate-top)" />
+            <path className="upstate-trace" d={STATE} pathLength={1} />
             <g clipPath="url(#upstate-clip)">
               <rect x="0" y="0" width="860" height="460" fill="url(#upstate-grid)" />
               {FINGER_LAKES.map(([a, b, c, d]) => (
@@ -88,12 +105,33 @@ export default function UpstateMap() {
               ))}
             </g>
           </g>
+          {PEAKS.map(([lon, lat, tall]) => {
+            const [x, y] = project(lon, lat);
+            return (
+              <g key={lon} className="upstate-peak" transform={`translate(${x} ${y})`}>
+                <path d={`M${-tall * 0.8} 0L0 ${-tall}L0 6Z`} fill="#5d93a4" />
+                <path d={`M${tall * 0.8} 0L0 ${-tall}L0 6Z`} fill="#264755" />
+              </g>
+            );
+          })}
+          {ROADS.map((d, index) => (
+            <g key={d}>
+              <path className="upstate-road" d={d} />
+              <path className="upstate-drive" d={d} pathLength={1} style={{ animationDelay: `${index * -1.3}s` }} />
+            </g>
+          ))}
           <text className="upstate-water" {...{ x: 150, y: 70 }}>LAKE ONTARIO</text>
           <text className="upstate-water" {...{ x: -62, y: 205 }}>LAKE ERIE</text>
           {PLACES.map(([name, lon, lat, height, side], index) => {
             const [x, y] = project(lon, lat);
             return (
               <g key={name} transform={`translate(${x} ${y})`}>
+                <path
+                  className="upstate-beam"
+                  d={`M-2 0L-13 ${-height - 40}L13 ${-height - 40}L2 0Z`}
+                  fill="url(#upstate-light)"
+                  style={{ animationDelay: `${index * -0.7}s` }}
+                />
                 <ellipse className="upstate-ping" rx="9" ry="6" style={{ animationDelay: `${index * 0.4}s` }} />
                 <g className="upstate-pin" style={{ animationDelay: `${index * -0.5}s` }}>
                   <path d={`M0 0V${-height}`} />
