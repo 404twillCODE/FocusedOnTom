@@ -29,6 +29,34 @@ export default function ContactCard({ request }: { request: number }) {
     [status, setStatus] = useState(""),
     [email, setEmail] = useState("");
   const sending = state === "sending";
+  // The note leans toward a mouse. It holds still while the form is open.
+  useEffect(() => {
+    const element = card.current;
+    if (!element || disabled || open) return;
+    const rest = () => {
+      for (const name of ["--lean-x", "--lean-y", "--glow-x", "--glow-y"])
+        element.style.removeProperty(name);
+      element.classList.remove("leaning");
+    };
+    const lean = (event: PointerEvent) => {
+      if (event.pointerType !== "mouse") return;
+      const box = element.getBoundingClientRect(),
+        x = (event.clientX - box.left) / box.width,
+        y = (event.clientY - box.top) / box.height;
+      element.style.setProperty("--lean-x", `${((0.5 - y) * 9).toFixed(2)}deg`);
+      element.style.setProperty("--lean-y", `${((x - 0.5) * 11).toFixed(2)}deg`);
+      element.style.setProperty("--glow-x", `${(x * 100).toFixed(1)}%`);
+      element.style.setProperty("--glow-y", `${(y * 100).toFixed(1)}%`);
+      element.classList.add("leaning");
+    };
+    element.addEventListener("pointermove", lean);
+    element.addEventListener("pointerleave", rest);
+    return () => {
+      element.removeEventListener("pointermove", lean);
+      element.removeEventListener("pointerleave", rest);
+      rest();
+    };
+  }, [open, disabled]);
   const rememberHeight = () => {
     previousHeight.current = card.current?.offsetHeight ?? null;
   };
