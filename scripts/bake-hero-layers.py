@@ -59,26 +59,9 @@ for x in range(W - 1, -1, -1):
 far = snapped + .5
 near = np.maximum(near, far + 4)
 
-# 3. The sky plate replaces everything above the mountains.
-sky = load('sky').crop((0, 224, W, H)).resize((W, 590), Image.LANCZOS)
-sky_full = plate.copy()
-sky_full[:590] = np.asarray(sky)
+# 3. Sky and mountains stay one picture, exactly as generated. Swapping in a
+#    separate sky left a visible cut along the skyline.
 yy = np.arange(H)[:, None]
-# Match the new sky's horizon to the main scene's glow, so no dark band sits
-# behind the mountains.
-base = plate.copy()
-glow = np.array([base[int(far[x]) - 14:int(far[x]) - 4, x].mean(axis=0) for x in range(W)])
-here = np.array([np.asarray(sky)[int(far[x]) - 14:int(far[x]) - 4, x].mean(axis=0) for x in range(W)])
-tone = Image.fromarray(np.clip(glow - here + 128, 0, 255).astype('uint8')[None]).filter(ImageFilter.GaussianBlur(60))
-ramp = np.clip((np.arange(590) - 370) / 140, 0, 1)[:, None, None]
-sky = Image.fromarray(np.clip(np.asarray(sky) + (np.asarray(tone).astype(float) - 128) * ramp, 0, 255).astype('uint8'))
-sky_full[:590] = np.asarray(sky)
-# The sky layer gets a plate with no mountains in it at all. It moves at its own
-# speed, so any mountain left there would show as a second, ghostly outline.
-sky_only = np.pad(np.asarray(sky), ((0, H - 590), (0, 0), (0, 0)), 'reflect')
-finish_sky = Image.fromarray(sky_only)
-below = np.clip((yy - far[None, :] + 1) / 2, 0, 1)[..., None]
-plate = sky_full * (1 - below) + plate * below
 
 
 def finish(image):
@@ -86,7 +69,6 @@ def finish(image):
     return image.filter(ImageFilter.UnsharpMask(radius=1.4, percent=45, threshold=2))
 
 
-finish(finish_sky).save(out + 'depth-sky.webp', quality=86, method=6)
 finish(Image.fromarray(np.clip(plate, 0, 255).astype('uint8'))).save(out + 'depth-back.webp', quality=86, method=6)
 
 

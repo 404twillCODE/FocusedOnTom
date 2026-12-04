@@ -5,9 +5,9 @@
 .hero-depth .hero-stage { position: sticky; top: min(0px, calc(100svh - 720px)); overflow: hidden; }
 
 .hero-depth .hero-depth-photo { transform-origin: 50% 52%; }
-.hero-depth .hero-layer-sky { z-index: 1; transform: scale(calc(1.02 + var(--scene-zoom, 0) * 0.1)); }
+.hero-depth .hero-layer-sky { z-index: 1; transform: scale(calc(1.02 + var(--scene-zoom, 0) * 0.17)); }
 .hero-depth .hero-layer-far { z-index: 4; transform: scale(calc(1.02 + var(--scene-zoom, 0) * 0.17)); }
-.hero-depth .hero-layer-near { z-index: 4; transform: scale(calc(1.02 + var(--scene-zoom, 0) * 0.19)); }
+.hero-depth .hero-layer-near { z-index: 4; transform: scale(calc(1.02 + var(--scene-zoom, 0) * 0.17)); }
 .hero-depth .hero-layer-hill {
   z-index: 4;
   transform-origin: 50% 100%;

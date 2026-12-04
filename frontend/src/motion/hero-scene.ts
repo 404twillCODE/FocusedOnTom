@@ -33,17 +33,15 @@ vec2 layer(float grow, vec2 shift, float depth) {
 
 const SKY = `${COMMON}
 void main() {
-  vec2 q = layer(.42, vec2(0.), .004);
-  float high = smoothstep(.52, .18, q.y);
+  // Same camera as the mountains, so the skyline can never separate.
+  vec2 q = layer(.66, vec2(0.), .007);
+  // clouds drift, fading to nothing well above the ridges
+  float high = smoothstep(.42, .2, q.y);
   vec2 drift = vec2(cloud(q * vec2(3., 7.) + vec2(time * .035, 0.)), cloud(q * vec2(4., 8.) - vec2(time * .028, 3.))) - .5;
-  vec3 c = texture2D(back, q + drift * .022 * high).rgb;
+  vec3 c = texture2D(back, q + drift * .018 * high).rgb;
   float wisp = smoothstep(.45, .85, cloud(q * vec2(2.4, 6.) + vec2(time * .022, 0.)));
-  c += vec3(.10, .13, .13) * wisp * high;
-  // light breaking over the main peak
-  vec2 sun = q - vec2(.57, .5);
-  float rays = noise(vec2(atan(sun.y, sun.x) * 11., time * .18));
-  c += vec3(.20, .15, .09) * exp(-length(sun * vec2(1., 2.2)) * 5.) * (.6 + rays * .8);
-  gl_FragColor = vec4(c * .9, 1.);
+  c += vec3(.07, .09, .09) * wisp * high;
+  gl_FragColor = vec4(c * .92, 1.);
 }`;
 
 const LAND = `${COMMON}
@@ -187,6 +185,7 @@ export function startHeroScene() {
     document.documentElement.classList.contains("motion-off") ||
     reduced.matches;
 
+  const stage = hero.querySelector<HTMLElement>(".hero-stage");
   let painters: NonNullable<ReturnType<typeof painter>>[] = [],
     frame = 0,
     last = 0,
@@ -196,9 +195,13 @@ export function startHeroScene() {
   const pointer = { x: 0, y: 0 },
     aim = { x: 0, y: 0 };
 
+  function rest() {
+    hero!.classList.remove("hero-gl-ready");
+    if (stage) stage.style.opacity = "";
+  }
   function tick(now: number) {
     frame = 0;
-    if (still()) return hero!.classList.remove("hero-gl-ready");
+    if (still()) return rest();
     const box = hero!.getBoundingClientRect();
     if (document.hidden || box.bottom <= 0) {
       depth = -1;
@@ -221,13 +224,13 @@ export function startHeroScene() {
     // Dissolve into the page itself, tied directly to the scroll position so
     // the hero is fully gone before its edge can come into view.
     const keep = String(1 - Math.min(1, Math.max(0, (target - 0.62) / 0.34)));
-    sky!.style.opacity = ground!.style.opacity = keep;
+    stage!.style.opacity = keep;
     hero!.classList.add("hero-gl-ready");
     frame = requestAnimationFrame(tick);
   }
   const wake = () => {
     if (stopped || still()) {
-      hero.classList.remove("hero-gl-ready");
+      rest();
       return;
     }
     if (!painters.length) void prepare();
@@ -237,13 +240,13 @@ export function startHeroScene() {
     if (loading) return;
     loading = true;
     try {
-      const [back, skyPlate, hill, tree] = await Promise.all(
-        ["back", "sky", "hill", "tree"].map((name) =>
+      const [back, hill, tree] = await Promise.all(
+        ["back", "hill", "tree"].map((name) =>
           load(`/assets/hero/depth-${name}.webp`),
         ),
       );
       if (stopped) return;
-      const first = painter(sky!, SKY, { back: skyPlate });
+      const first = painter(sky!, SKY, { back });
       const second = painter(ground!, LAND, {
         back,
         farMask: mask(farRidge),
@@ -281,7 +284,7 @@ export function startHeroScene() {
   return () => {
     stopped = true;
     cancelAnimationFrame(frame);
-    sky.style.opacity = ground.style.opacity = "";
+    if (stage) stage.style.opacity = "";
     removeEventListener("pointermove", move);
     removeEventListener("scroll", wake);
     removeEventListener("portfolio:motion", wake);
