@@ -64,7 +64,7 @@ void main() {
   result = over(result, texture2D(back, f).rgb, texture2D(farMask, f).a);
   result = mist(result, .56 + dive * .03, .045, .018, .34 + dive * .1);
 
-  vec2 n = layer(1.15, vec2(0., dive * .03), .012);
+  vec2 n = layer(.74, vec2(0.), .008);
   vec3 land = texture2D(back, n).rgb;
   // water: teal pixels low in the picture ripple and catch the light
   float water = smoothstep(.62, .66, n.y) * smoothstep(1.5, 2.1, land.g / (land.r + .02)) * smoothstep(.2, .3, land.g);
@@ -79,7 +79,7 @@ void main() {
   vec4 hills = texture2D(hill, h);
   result = over(result, hills.rgb, hills.a * step(h.y, 1.));
 
-  vec2 t = layer(2.1, vec2(-.085 - dive * .6, dive * .1), .034);
+  vec2 t = layer(2.1, vec2(-dive * .6, dive * .1), .034);
   // a light breeze through the branches
   t.x += sin(time * 1.1 + t.y * 26.) * .0012 * smoothstep(.85, .4, t.y);
   vec4 pine = texture2D(tree, t);
