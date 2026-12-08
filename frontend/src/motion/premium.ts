@@ -138,8 +138,7 @@ function heroParallax(): () => void {
   const layers = (
     [
       [".hero-title-group", 11, 6],
-      [".hero-depth-print:nth-child(1)", -22, -12],
-      [".hero-depth-print:nth-child(2)", -30, -16],
+      [".hero-code", -24, -14],
       [".hero-intro", 5, 3],
     ] as const
   ).flatMap(([selector, dx, dy]) => {
@@ -179,58 +178,6 @@ function heroParallax(): () => void {
     removeEventListener("pointermove", move);
     document.removeEventListener("pointerleave", leave);
     for (const { el } of layers) el.style.translate = "";
-  };
-}
-
-/* ------------------------------------------------------------------ */
-/* 4. Scroll-velocity ribbon: speeds up, reverses, and skews its type.  */
-/* ------------------------------------------------------------------ */
-function velocityRibbon(): () => void {
-  const ticker = document.querySelector<HTMLElement>(".ticker");
-  const track = ticker?.querySelector<HTMLElement>(".ticker-track");
-  if (!ticker || !track) return () => {};
-  let lastY = scrollY,
-    velocity = 0,
-    seeded: Animation | null = null;
-  const animation = () => {
-    const found = track
-      .getAnimations()
-      .find((a) => (a as CSSAnimation).animationName === "personal-ribbon");
-    if (found && found !== seeded) {
-      // Start deep into an infinite loop so reverse playback never hits t=0.
-      const timing = found.effect?.getComputedTiming();
-      const duration = Number(timing?.duration) || 60000;
-      found.currentTime = duration * 400 + (Number(found.currentTime) || 0);
-      seeded = found;
-    }
-    return found;
-  };
-  const step: Task = (dt) => {
-    const y = scrollY;
-    const instant = (y - lastY) / Math.max(dt, 1); // px per ms
-    lastY = y;
-    velocity = damp(velocity, instant, 7, dt);
-    const calm = still();
-    const rate = calm ? 1 : 1 + clamp(velocity * 5.5, -9, 9);
-    const anim = animation();
-    if (anim) anim.updatePlaybackRate(rate);
-    ticker.style.setProperty(
-      "--ribbon-skew",
-      (calm ? 0 : clamp(velocity * 7, -9, 9)).toFixed(3),
-    );
-    const settled = Math.abs(velocity) < 0.004 && Math.abs(instant) < 0.004;
-    if (settled) {
-      anim?.updatePlaybackRate(1);
-      ticker.style.setProperty("--ribbon-skew", "0");
-    }
-    return !settled;
-  };
-  const onScroll = () => wake(step);
-  addEventListener("scroll", onScroll, { passive: true });
-  return () => {
-    removeEventListener("scroll", onScroll);
-    animation()?.updatePlaybackRate(1);
-    ticker.style.removeProperty("--ribbon-skew");
   };
 }
 
@@ -374,7 +321,6 @@ export function startPremiumMotion() {
   const stops = [
     () => document.removeEventListener("visibilitychange", resume),
     heroParallax(),
-    velocityRibbon(),
     anchorTravel(),
     decodeLabels(),
   ];

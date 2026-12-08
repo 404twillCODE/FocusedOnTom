@@ -7,6 +7,7 @@ import {
   useState,
   type ReactNode,
   type MouseEvent,
+  type PointerEvent,
   type RefObject,
 } from "react";
 import { normalizeCatalog, safeUrl, type Collection } from "../lib/catalog";
@@ -188,6 +189,22 @@ export function CollectionGrid() {
 
   return <CollectionList key={filter} collections={list} gridRef={grid} />;
 }
+/** Each print leans toward the mouse, with a glint where the pointer is. */
+function tiltCard(event: PointerEvent<HTMLElement>) {
+  if (event.pointerType !== "mouse") return;
+  const card = event.currentTarget,
+    box = card.getBoundingClientRect();
+  const x = (event.clientX - box.left) / box.width,
+    y = (event.clientY - box.top) / box.height;
+  card.style.setProperty("--turn", `${(x - 0.5) * 11}deg`);
+  card.style.setProperty("--tip", `${(0.5 - y) * 11}deg`);
+  card.style.setProperty("--tilt-x", `${x * 100}%`);
+  card.style.setProperty("--tilt-y", `${y * 100}%`);
+}
+function levelCard(event: PointerEvent<HTMLElement>) {
+  event.currentTarget.style.removeProperty("--turn");
+  event.currentTarget.style.removeProperty("--tip");
+}
 function CollectionList({
   collections,
   gridRef,
@@ -266,6 +283,8 @@ function CollectionList({
             type="button"
             className="collection-card scroll-album reveal"
             aria-label={`Explore ${collection.name} collection`}
+            onPointerMove={disabled ? undefined : tiltCard}
+            onPointerLeave={levelCard}
             onClick={() => {
               location.hash = `gallery/${collection.id}`;
             }}
@@ -280,7 +299,6 @@ function CollectionList({
               <span className="collection-number">
                 {String(index + 1).padStart(2, "0")}
               </span>
-              <span className="collection-open">↗</span>
             </div>
             <div className="collection-meta">
               <h3>{collection.name}</h3>

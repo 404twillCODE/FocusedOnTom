@@ -19,6 +19,25 @@
     <link rel="stylesheet" href="/hero.css" />
     <link rel="stylesheet" href="/motion.css" />
     <link rel="stylesheet" href="/depth.css" />
+    <link rel="stylesheet" href="/showcase.css" />
+    <script>
+      // Decide before first paint whether the loading screen should show.
+      // "intro-active" holds the hero entrance until the cover lifts.
+      try {
+        var page = document.documentElement.classList;
+        if (
+          location.hash.length > 1 ||
+          matchMedia("(prefers-reduced-motion: reduce)").matches ||
+          localStorage.getItem("fot-motion") === "off"
+        )
+          page.add("intro-skip");
+        else {
+          page.add("intro-active");
+          // never leave the hero frozen if the app fails to load
+          setTimeout(function () { page.remove("intro-active"); }, 6500);
+        }
+      } catch {}
+    </script>
     <link rel="preload" href="/assets/hero/depth-back.webp" as="image" />
     <link
       rel="preload"

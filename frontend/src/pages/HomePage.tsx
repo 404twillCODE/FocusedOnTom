@@ -1,10 +1,10 @@
 import { TE_VISUALS_ORIGIN, TE_VISUALS_TOM_PORTFOLIO } from "../../../shared/te-visuals.js";
-import { useState } from "react";
+import { useState, type CSSProperties } from "react";
 import { farRidge, nearRidge } from "../lib/heroRidge";
-import PhotoTunnel from "../components/PhotoTunnel";
-import FinaleSky from "../components/FinaleSky";
-import UpstateMap from "../components/UpstateMap";
-import LogoBurst from "../components/LogoBurst";
+// import FinaleSky from "../components/FinaleSky";
+import Drift from "../components/Drift";
+import Intro from "../components/Intro";
+import HeroCode from "../components/HeroCode";
 import SiteHeader from "../components/SiteHeader";
 import { MotionToggle } from "../motion/MotionProvider";
 import {
@@ -16,7 +16,6 @@ import {
 import Workbench from "../components/Workbench";
 import ContactCard from "../components/ContactCard";
 import Gallery from "../components/Gallery";
-import Ticker from "../components/Ticker";
 import { useHomeExperience } from "../motion/useExperience";
 
 const heroBack = "/assets/hero/depth-back.webp";
@@ -57,8 +56,6 @@ function HeroLayers() {
       <div className="hero-fog hero-fog-far" aria-hidden="true" />
       <HeroLayer name="hero-layer-near" src={heroBack} clip={nearRidge} />
       <div className="hero-fog hero-fog-near" aria-hidden="true" />
-      <HeroLayer name="hero-layer-hill" src="/assets/hero/depth-hill.webp" />
-      <HeroLayer name="hero-layer-tree" src="/assets/hero/depth-tree.webp" />
     </>
   );
 }
@@ -69,6 +66,7 @@ export default function HomePage() {
   return (
     <PortfolioProvider>
       <>
+        <Intro />
         <a className="skip" href="#main">
           {"Skip to content"}
         </a>
@@ -119,7 +117,7 @@ export default function HomePage() {
               </div>
               <div className="hero-title-group">
                 <span className="hero-kicker">
-                  {"CODE. CAMERAS. CURIOSITY."}
+                  <b>CODE.</b> <b>CAMERAS.</b> <b>CURIOSITY.</b>
                 </span>
                 <h1 id="hero-title">
                   <span className="title-row title-row-one">{"FOCUSED"}</span>{" "}
@@ -129,42 +127,7 @@ export default function HomePage() {
                   </span>
                 </h1>
               </div>
-              <div
-                className="hero-depth-exposures"
-                role="group"
-                aria-label="Explore my photographs"
-              >
-                <a
-                  className="hero-depth-print"
-                  href="#photo/1837b224-0831-4e3c-a203-a406a79343e0/3a09cc7b-9ee7-4362-9108-478f35d95b62"
-                  aria-label="View the vintage BMW photograph from Adam LZ World Tour"
-                >
-                  <img
-                    src="https://cdn.tevisuals.com/public/portfolio/automotive/adam-lz-world-tour/pic00002-2-1778091089194.webp"
-                    width="2400"
-                    height="1600"
-                    alt=""
-                  />
-                  <span>
-                    01 / ADAM LZ WORLD TOUR <b aria-hidden="true">↗</b>
-                  </span>
-                </a>
-                <a
-                  className="hero-depth-print"
-                  href="#photo/009bd361-4add-481a-9715-7bea5e962b1d/c0fe2e74-dc56-4c52-a2dc-d7a40923119c"
-                  aria-label="View the blue Shelby photograph from Buffalo Cars and Coffee"
-                >
-                  <img
-                    src="https://cdn.tevisuals.com/public/portfolio/automotive/buffalo-cars-and-coffee/pic00054-1778105558661.webp"
-                    width="1600"
-                    height="2400"
-                    alt=""
-                  />
-                  <span>
-                    02 / BUFFALO CARS &amp; COFFEE <b aria-hidden="true">↗</b>
-                  </span>
-                </a>
-              </div>
+              <HeroCode />
               <div className="hero-intro">
                 <span className="tiny-label">
                   {"THE PERSON BEHIND THE PIXELS"}
@@ -200,8 +163,7 @@ export default function HomePage() {
               </div>
             </div>
           </section>
-          <PhotoTunnel />
-          <Ticker />
+          <div className="after-hero">
           <section
             className="photography section"
             id="photography"
@@ -210,17 +172,16 @@ export default function HomePage() {
             <div className="photo-pin wrap">
               <div className="section-index reveal">
                 <span>{"01 / OBSERVE_MODE"}</span>
-                <span>{"THE WORLD, THROUGH MY VIEWFINDER"}</span>
+                <span>{"THE WORLD, AS I SEE IT"}</span>
               </div>
               <div className="section-heading">
                 <h2 id="photo-heading">
                   <span className="photo-title-line" data-reveal>
-                    {"CHASING"}
+                    {"THROUGH THE"}
                   </span>
                   <br />
                   <span className="photo-title-line" data-reveal>
-                    {"THE "}
-                    <em>{"FEELING."}</em>
+                    <em>{"VIEWFINDER."}</em>
                   </span>
                 </h2>
                 <div>
@@ -256,6 +217,8 @@ export default function HomePage() {
               </div>
             </div>
           </section>
+          </div>
+          <Drift words="CODE · BUILD · SHIP" />
           <section
             className="projects section"
             id="projects"
@@ -291,14 +254,10 @@ export default function HomePage() {
                   </a>
                 </div>
               </div>
-              <div className="workbench-note" data-reveal>
-                {"built because I wanted it to exist."}
-                <span aria-hidden="true">{"↙"}</span>
-              </div>
               <Workbench />
             </div>
           </section>
-          <LogoBurst />
+          <Drift words="A HUMAN · UPSTATE NY" reverse />
           <section
             className="about section wrap"
             id="about"
@@ -384,7 +343,6 @@ export default function HomePage() {
               </div>
             </div>
           </section>
-          <UpstateMap />
           <section
             className="contact section"
             id="contact"
@@ -471,12 +429,29 @@ export default function HomePage() {
           </section>
         </main>
         <div className="finale">
+        {/* The "FOCUSED ON TOM." star finale is switched off for now. To bring
+            it back, restore this block and the FinaleSky import.
         <div className="horizon" aria-hidden="true">
           <div className="horizon-stage">
             <p>FOCUSED ON TOM.</p>
             <FinaleSky />
           </div>
         </div>
+        */}
+        <p className="footer-name" aria-hidden="true">
+          {["FOCUSED", "ON TOM."].map((word, row) => (
+            <span key={word}>
+              {[...word].map((letter, index) => (
+                <b
+                  key={index}
+                  style={{ "--letter": row * 7 + index } as CSSProperties}
+                >
+                  {letter === " " ? "\u00a0" : letter}
+                </b>
+              ))}
+            </span>
+          ))}
+        </p>
         <footer className="wrap footer home-footer">
           <a className="brand" href="#home">
             <span className="brand-mark" aria-hidden="true">

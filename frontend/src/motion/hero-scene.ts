@@ -5,7 +5,7 @@
  * motion is unavailable, the still SVG layers underneath stay visible.
  */
 import { daytime } from "./daytime";
-import { farRidge, nearRidge } from "../lib/heroRidge";
+import { farRidge, nearRidge, lakeShape } from "../lib/heroRidge";
 
 const VERTEX = `attribute vec2 corner; varying vec2 screen;
 void main() { screen = vec2(corner.x * .5 + .5, .5 - corner.y * .5); gl_Position = vec4(corner, 0., 1.); }`;
@@ -38,7 +38,9 @@ void main() {
   // Same camera as the mountains, so the skyline can never separate.
   vec2 q = layer(.66, vec2(0.), .007);
   // clouds drift, fading to nothing well above the ridges
-  float high = smoothstep(.42, .2, q.y);
+  // the pine in the left corner must not drift with the clouds
+  float corner = smoothstep(.23, .18, q.x) * smoothstep(.27, .31, q.y);
+  float high = smoothstep(.42, .2, q.y) * (1. - corner);
   vec2 drift = vec2(cloud(q * vec2(3., 7.) + vec2(time * .035, 0.)), cloud(q * vec2(4., 8.) - vec2(time * .028, 3.))) - .5;
   vec3 c = texture2D(back, q + drift * .018 * high).rgb;
   float wisp = smoothstep(.45, .85, cloud(q * vec2(2.4, 6.) + vec2(time * .022, 0.)));
@@ -47,12 +49,21 @@ void main() {
   // stars, only after dark and only high up
   vec2 cell = floor(q * vec2(220., 150.));
   float star = step(.991, hash(cell)) * smoothstep(.35, .05, length(fract(q * vec2(220., 150.)) - .5));
-  c += star * stars * smoothstep(.45, .2, q.y) * (.45 + .35 * sin(time * 1.7 + hash(cell + 3.) * 40.));
+  c += star * stars * (1. - corner) * smoothstep(.45, .2, q.y) * (.45 + .35 * sin(time * 1.7 + hash(cell + 3.) * 40.));
   gl_FragColor = vec4(c, 1.);
 }`;
 
 const LAND = `${COMMON}
-uniform sampler2D farMask, nearMask, hill, tree;
+uniform sampler2D farMask, nearMask, lakeMask;
+
+// Height of the lake surface at a point on the water plane: long swells with
+// shorter chop crossing them.
+float swell(vec2 p) {
+  return noise(p * vec2(1.1, 2.3) + vec2(time * .22, time * .55)) * .6
+    + noise(p * vec2(2.9, 5.1) - vec2(time * .48, -time * .8)) * .28
+    + noise(p * vec2(7.3, 11.7) + vec2(time * 1.1, -time * .6)) * .12;
+}
+
 
 vec4 over(vec4 under, vec3 colour, float alpha) {
   return vec4(colour * alpha, alpha) + under * (1. - alpha);
@@ -65,30 +76,39 @@ vec4 mist(vec4 under, float y, float height, float speed, float strength) {
 void main() {
   vec4 result = vec4(0.);
 
-  vec2 f = layer(.66, vec2(0.), .007);
-  result = over(result, texture2D(back, f).rgb, texture2D(farMask, f).a);
-  result = mist(result, .56 + dive * .03, .045, .018, .34 + dive * .1);
-
   vec2 n = layer(.66, vec2(0.), .007);
   vec3 land = texture2D(back, n).rgb;
-  // water: teal pixels low in the picture ripple and catch the light
-  float water = smoothstep(.62, .66, n.y) * smoothstep(1.5, 2.1, land.g / (land.r + .02)) * smoothstep(.2, .3, land.g);
-  vec2 ripple = vec2(noise(n * vec2(90., 380.) + time * .9), noise(n * vec2(120., 300.) - time * .7)) - .5;
-  land = mix(land, texture2D(back, n + ripple * .0035).rgb, water);
-  float glint = smoothstep(.78, .98, noise(n * vec2(260., 900.) + vec2(time * 1.4, time * .5)));
-  land += vec3(.20, .30, .30) * glint * water * exp(-abs(n.x - .56) * 5.);
+  float farAlpha = texture2D(farMask, n).a;
+  // the title stays readable in front of the pine; mist just keeps off its needles
+  float pine = step(n.x, .19) * smoothstep(.3, .33, n.y) * (1. - step(.56, n.y)) * smoothstep(.36, .27, land.g);
+  result = over(result, land, farAlpha);
+  result = mist(result, .56 + dive * .03, .045, .018, (.34 + dive * .1) * (1. - pine));
+
+  // water, in perspective: ripples shrink and flatten toward the far shore
+  float water = texture2D(lakeMask, n).a;
+  if (water > .001) {
+    float d = max(n.y - .58, .015);
+    vec2 plane = vec2((n.x - .5) / d, 1. / d) * 2.2;
+    float h = swell(plane);
+    vec2 slope = vec2(swell(plane + vec2(.12, 0.)) - h, swell(plane + vec2(0., .12)) - h) * 7.;
+    // calm toward the far shore, where ripples are too small to see
+    float near = smoothstep(.04, .2, d);
+    slope *= .2 + .8 * near;
+    // reflections stretch vertically, the way they do on a real lake
+    vec2 bent = n + slope * vec2(.0018, .0065) * near;
+    vec3 mirrored = texture2D(back, bent).rgb;
+    // never drag shoreline trees out into the water
+    vec3 surface = mix(land, mirrored, texture2D(lakeMask, bent).a);
+    surface *= 1. + slope.y * .13;
+    // broken sunlight under the bright part of the sky
+    float column = exp(-pow((n.x - .38) * 3.4, 2.)) + .5 * exp(-pow((n.x - .56) * 5., 2.));
+    float spark = smoothstep(.16, .5, slope.y) * smoothstep(.55, .9, noise(plane * 9. + time * 1.8));
+    surface += vec3(.4, .48, .44) * spark * column * smoothstep(.1, .22, d);
+    land = mix(land, surface, water);
+  }
   result = over(result, land, texture2D(nearMask, n).a);
-  result = mist(result, .66 + dive * .12, .07, -.026, .28 + dive * .3);
-
-  vec2 h = layer(2.4, vec2(0., dive * .46), .022);
-  vec4 hills = texture2D(hill, h);
-  result = over(result, hills.rgb, hills.a * step(h.y, 1.));
-
-  vec2 t = layer(2.1, vec2(-dive * .6, dive * .1), .034);
-  // a light breeze through the branches
-  t.x += sin(time * 1.1 + t.y * 26.) * .0012 * smoothstep(.85, .4, t.y);
-  vec4 pine = texture2D(tree, t);
-  result = over(result, pine.rgb, pine.a * step(0., t.x));
+  // keep the near mist off the foreground trees
+  result = mist(result, .66 + dive * .12, .07, -.026, (.22 + dive * .22) * (1. - pine));
 
   gl_FragColor = vec4(result.rgb * .92 * tint + lift * result.a, result.a);
 }`;
@@ -103,11 +123,13 @@ function load(url: string) {
     image.src = url;
   });
 }
-function mask(path: string) {
+function mask(path: string, soften = 0) {
   const canvas = document.createElement("canvas");
   canvas.width = 1920;
   canvas.height = 1280;
-  canvas.getContext("2d")!.fill(new Path2D(path));
+  const context = canvas.getContext("2d")!;
+  if (soften) context.filter = `blur(${soften}px)`;
+  context.fill(new Path2D(path), "evenodd");
   return canvas;
 }
 
@@ -235,7 +257,7 @@ export function startHeroScene() {
     for (const p of painters) p.draw(now / 1000, eased, pointer, ratio);
     // Dissolve into the page itself, tied directly to the scroll position so
     // the hero is fully gone before its edge can come into view.
-    const keep = String(1 - Math.min(1, Math.max(0, (target - 0.62) / 0.34)));
+    const keep = String(1 - Math.min(1, Math.max(0, (target - 0.68) / 0.32)));
     stage!.style.opacity = keep;
     hero!.classList.add("hero-gl-ready");
     frame = requestAnimationFrame(tick);
@@ -252,19 +274,14 @@ export function startHeroScene() {
     if (loading) return;
     loading = true;
     try {
-      const [back, hill, tree] = await Promise.all(
-        ["back", "hill", "tree"].map((name) =>
-          load(`/assets/hero/depth-${name}.webp`),
-        ),
-      );
+      const back = await load("/assets/hero/depth-back.webp");
       if (stopped) return;
       const first = painter(sky!, SKY, { back });
       const second = painter(ground!, LAND, {
         back,
         farMask: mask(farRidge),
         nearMask: mask(nearRidge),
-        hill,
-        tree,
+        lakeMask: mask(lakeShape, 2),
       });
       if (first && second) {
         painters = [first, second];

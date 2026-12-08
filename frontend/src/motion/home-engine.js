@@ -45,7 +45,6 @@ export function startHomeEngine() {
   }
   sizeCanvas();
   const scene = createSceneUpdater();
-  scene.configure(still());
   function updateScenes() {
     dirty = false;
     scene.update(still());
@@ -185,13 +184,9 @@ export function startHomeEngine() {
   listen(window, "scroll", requestFrame, { passive: true });
   listen(window, "resize", () => {
     sizeCanvas();
-    scene.configure(still());
     requestFrame();
   });
-  listen(window, "portfolio:motion", () => {
-    scene.configure(still());
-    requestFrame();
-  });
+  listen(window, "portfolio:motion", requestFrame);
   listen(window, "portfolio:collections", () => {
     scene.refreshCards();
     requestFrame();

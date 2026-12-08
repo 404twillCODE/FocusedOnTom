@@ -31,7 +31,6 @@ test("scroll updates finish all layout reads before writing styles and skip unch
     };
   }
   const scene = createSceneUpdater();
-  scene.configure(false);
   scene.update(false);
   assert.ok(writes > 10);
   assert.equal(

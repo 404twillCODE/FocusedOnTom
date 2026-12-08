@@ -29,28 +29,11 @@
   }
 
   /* Prints straighten and lift toward you on hover. */
-  html:not(.motion-off) .hero-depth-print {
-    transition:
-      transform 0.7s cubic-bezier(0.16, 1, 0.3, 1),
-      scale 0.7s cubic-bezier(0.16, 1, 0.3, 1),
-      border-color 0.25s ease;
-  }
-  html:not(.motion-off) .hero-depth-print:is(:hover, :focus-visible) {
-    --print-angle: 0deg;
-    scale: 1.05;
-    z-index: 8;
-  }
-  html:not(.motion-off) .hero-depth-print img {
-    transition: scale 1s cubic-bezier(0.16, 1, 0.3, 1);
-  }
-  html:not(.motion-off) .hero-depth-print:is(:hover, :focus-visible) img {
-    scale: 1.07;
-  }
+  
+  
+  
+  
 
-  /* Ribbon type skews with scroll velocity. */
-  html:not(.motion-off) .ticker .ticker-group > span {
-    transform: skewX(calc(var(--ribbon-skew, 0) * -1deg));
-  }
 
   /* Photo cards: a specular highlight follows the tilt. */
   html:not(.motion-off) .collection-image::before {
@@ -95,136 +78,6 @@
   }
 }
 
-/* ======================================================================
-   Scroll-driven animation. These run on the compositor via CSS timelines,
-   so they add no JavaScript work while scrolling. Browsers without
-   animation-timeline simply show everything in its final state.
-   ====================================================================== */
-@supports (animation-timeline: view()) {
-  @media (prefers-reduced-motion: no-preference) {
-    /* Paragraphs read themselves in word by word as they scroll up. */
-    html:not(.motion-off) .scrub-word {
-      display: inline-block;
-      animation: scrub-word linear both;
-      animation-timeline: view();
-      animation-range: entry calc(var(--w, 0) * 0.35%)
-        entry calc(55% + var(--w, 0) * 0.35%);
-    }
-
-    /* Section tags slide in from opposite edges. */
-    html:not(.motion-off) .section-index > span:first-child {
-      animation: slide-from-left linear both;
-      animation-timeline: view();
-      animation-range: entry 0% entry 90%;
-    }
-    html:not(.motion-off) .section-index > span:last-child {
-      animation: slide-from-right linear both;
-      animation-timeline: view();
-      animation-range: entry 0% entry 90%;
-    }
-
-    /* Left-aligned lists arrive in a stagger. */
-    html:not(.motion-off) .now-list > div {
-      animation: slide-from-right linear both;
-      animation-timeline: view();
-      animation-range: entry 0% entry 85%;
-    }
-    html:not(.motion-off) .now-list > div:nth-child(2) {
-      animation-range: entry 8% entry 95%;
-    }
-    html:not(.motion-off) .now-list > div:nth-child(3) {
-      animation-range: entry 16% entry 105%;
-    }
-    html:not(.motion-off) .contact-topics > * {
-      animation: slide-from-left linear both;
-      animation-timeline: view();
-      animation-range: entry 0% entry 85%;
-    }
-    html:not(.motion-off) .contact-topics > :nth-child(2) {
-      animation-range: entry 8% entry 95%;
-    }
-    html:not(.motion-off) .contact-topics > :nth-child(3) {
-      animation-range: entry 16% entry 105%;
-    }
-
-    /* The portrait opens like an aperture, then drifts slower than the page. */
-    html:not(.motion-off) .portrait img {
-      scale: 1.12;
-      animation:
-        portrait-open linear both,
-        portrait-drift linear both;
-      animation-timeline: view(), view();
-      animation-range:
-        entry 0% cover 38%,
-        cover 0% cover 100%;
-    }
-
-    /* Footer rises into place. */
-    html:not(.motion-off) .contact-bottom {
-      animation: rise linear both;
-      animation-timeline: view();
-      animation-range: entry 0% entry 100%;
-    }
-  }
-}
-
-@keyframes scrub-word {
-  from {
-    opacity: 0.14;
-    translate: 0 0.4em;
-  }
-  to {
-    opacity: 1;
-    translate: 0 0;
-  }
-}
-@keyframes slide-from-left {
-  from {
-    translate: -60px 0;
-    opacity: 0.2;
-  }
-  to {
-    translate: 0 0;
-    opacity: 1;
-  }
-}
-@keyframes slide-from-right {
-  from {
-    translate: 60px 0;
-    opacity: 0.2;
-  }
-  to {
-    translate: 0 0;
-    opacity: 1;
-  }
-}
-@keyframes rise {
-  from {
-    translate: 0 50px;
-    opacity: 0.2;
-  }
-  to {
-    translate: 0 0;
-    opacity: 1;
-  }
-}
-@keyframes portrait-open {
-  from {
-    clip-path: inset(16% 12% 16% 12% round 28px);
-  }
-  to {
-    clip-path: inset(0% 0% 0% 0% round 0px);
-  }
-}
-@keyframes portrait-drift {
-  from {
-    translate: 0 -4%;
-  }
-  to {
-    translate: 0 4%;
-  }
-}
-
 @keyframes char-rise {
   from {
     opacity: 0.88;
@@ -263,4 +116,28 @@ html.motion-off .hero-depth .title-row {
    as a solid block over the letters while they rise (seen over the "F"). */
 .hero-depth .title-row[data-split] {
   background: none;
+}
+
+/* The portrait opens like an aperture, then drifts slower than the page. */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    html:not(.motion-off) .portrait img {
+      scale: 1.12;
+      animation:
+        portrait-open linear both,
+        portrait-drift linear both;
+      animation-timeline: view(), view();
+      animation-range:
+        entry 0% cover 38%,
+        cover 0% cover 100%;
+    }
+  }
+}
+@keyframes portrait-open {
+  from { clip-path: inset(16% 12% 16% 12% round 28px); }
+  to { clip-path: inset(0% 0% 0% 0% round 0px); }
+}
+@keyframes portrait-drift {
+  from { translate: 0 -4%; }
+  to { translate: 0 4%; }
 }

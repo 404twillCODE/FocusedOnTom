@@ -4,7 +4,6 @@ export function createSceneUpdater() {
   const get = (selector: string) =>
     document.querySelector<HTMLElement>(selector)!;
   const hero = get(".hero"),
-    code = get("#projects"),
     codeHeading = get("#project-heading"),
     album = get("#collection-grid"),
     about = get("#about");
@@ -151,12 +150,6 @@ export function createSceneUpdater() {
     update,
     refreshCards() {
       cards = [...album.querySelectorAll<HTMLElement>(".scroll-album")];
-    },
-    configure(reduced: boolean) {
-      code.classList.toggle(
-        "pinned-code",
-        !reduced && innerWidth >= 1050 && innerHeight >= 700,
-      );
     },
     overlayOpen: () => dialogs.some((dialog) => dialog.open),
   };

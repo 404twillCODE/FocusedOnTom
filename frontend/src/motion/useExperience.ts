@@ -4,6 +4,7 @@ import { splitHeroTitle, startPremiumMotion } from "./premium";
 import { startStarEngine } from "./star-engine";
 import { startFocusPulls } from "./focus-pull";
 import { startHeroScene } from "./hero-scene";
+import { startEntrances } from "./enter";
 
 export function useHomeExperience() {
   // Split text before paint so nothing flashes unsplit.
@@ -44,7 +45,6 @@ export function useHomeExperience() {
     const seen = new WeakSet<Element>();
     const detailSelector = [
       "[data-reveal]",
-      "[data-workbench-reveal]",
       ".section-heading > div > *",
       ".section-index > span",
       ".filter-tabs button",
@@ -102,13 +102,15 @@ export function useHomeExperience() {
       { rootMargin: "-20% 0px -55% 0px" },
     );
     document
-      .querySelectorAll("main>section[id]")
+      .querySelectorAll("#main section[id]")
       .forEach((section) => sectionObserver.observe(section));
     const stopHome = startHomeEngine();
     const stopPremium = startPremiumMotion();
     const stopFocus = startFocusPulls();
     const stopScene = startHeroScene();
+    const stopEntrances = startEntrances();
     return () => {
+      stopEntrances();
       stopScene();
       stopFocus();
       stopPremium();
